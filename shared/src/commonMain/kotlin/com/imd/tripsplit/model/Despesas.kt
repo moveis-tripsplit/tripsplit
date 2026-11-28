@@ -1,16 +1,22 @@
+
 package com.imd.tripsplit.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class OrigemDespesa {
     MANUAL,
     ROTEIRO
 }
 
+@Serializable
 data class PagamentoDespesa(
     val id: String,
     val participanteId: String,
     val valor: Double,
 )
 
+@Serializable
 data class Despesa(
     val id: String,
     val tripId: String,
@@ -22,6 +28,8 @@ data class Despesa(
     val pagamentos: List<PagamentoDespesa> = emptyList(),
     val origem: OrigemDespesa = OrigemDespesa.MANUAL,
     val data: String,
+    // Quanto cada participante deve pagar
+    val valoresPorParticipante: Map<String, Double> = emptyMap(),
 )
 
 // activityId identifica a atividade do roteiro que originou a despesa.

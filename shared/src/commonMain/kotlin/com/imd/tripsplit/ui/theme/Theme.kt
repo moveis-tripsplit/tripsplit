@@ -13,52 +13,86 @@ import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme =
     lightColorScheme(
-        primary = BlueOcean,
-        onPrimary = Color.White,
-        // Azul suave
+        // Primary - Azul principal
+        primary = Color(0xFF2563EB),
+        onPrimary = Color(0xFFFFFFFF),
         primaryContainer = Color(0xFFDBEAFE),
-        onPrimaryContainer = BlueOcean,
-        secondary = GreenTravel,
-        onSecondary = Color.White,
-        // Verde suave
+        onPrimaryContainer = Color(0xFF1E40AF),
+        // Secondary - Verde para sucesso
+        secondary = Color(0xFF16A34A),
+        onSecondary = Color(0xFFFFFFFF),
         secondaryContainer = Color(0xFFDCFCE7),
-        onSecondaryContainer = GreenTravel,
-        tertiary = OrangeAccent,
-        onTertiary = Color.White,
-        background = BackgroundLight,
-        onBackground = TextPrimary,
-        surface = SurfaceLight,
-        onSurface = TextPrimary,
-        surfaceVariant = BackgroundLight,
-        onSurfaceVariant = TextSecondary,
-        outline = BorderLight,
-        outlineVariant = TextDisabled,
-        error = ErrorRed,
-        onError = Color.White,
+        onSecondaryContainer = Color(0xFF166534),
+        // Tertiary - Laranja para destaques
+        tertiary = Color(0xFFF97316),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFEDD5),
+        onTertiaryContainer = Color(0xFF9A3412),
+        // Background - Fundo principal
+        background = Color(0xFFF8FAFC),
+        onBackground = Color(0xFF0F172A),
+        // Surface - Cards e componentes
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF0F172A),
+        // Surface Variant - Superfícies secundárias
+        surfaceVariant = Color(0xFFF1F5F9),
+        onSurfaceVariant = Color(0xFF475569),
+        // Outlines - Bordas e divisores
+        outline = Color(0xFFCBD5E1),
+        outlineVariant = Color(0xFFE2E8F0),
+        // Error - Erros e alertas
+        error = Color(0xFFDC2626),
+        onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFFFEE2E2),
+        onErrorContainer = Color(0xFF991B1B),
+        // Inverse
+        inverseSurface = Color(0xFF1E293B),
+        inverseOnSurface = Color(0xFFF1F5F9),
+        inversePrimary = Color(0xFF93C5FD),
+        // Scrim
+        scrim = Color(0xFF000000)
     )
 
 private val DarkColorScheme =
     darkColorScheme(
-        primary = PrimaryDark,
-        onPrimary = Color.White,
+        // Primary - Azul principal
+        primary = Color(0xFF3B82F6),
+        onPrimary = Color(0xFFFFFFFF),
         primaryContainer = Color(0xFF1E3A8A),
-        onPrimaryContainer = Color(0xFFBFDBFE),
-        secondary = SuccessDark,
-        onSecondary = Color.Black,
+        onPrimaryContainer = Color(0xFFDBEAFE),
+        // Secondary - Verde para sucesso
+        secondary = Color(0xFF22C55E),
+        onSecondary = Color(0xFF052E16),
         secondaryContainer = Color(0xFF14532D),
         onSecondaryContainer = Color(0xFFBBF7D0),
-        tertiary = OrangeAccent,
-        onTertiary = Color.White,
-        background = BackgroundDark,
-        onBackground = TextPrimaryDark,
-        surface = SurfaceDark,
-        onSurface = TextPrimaryDark,
-        surfaceVariant = SurfaceDark,
-        onSurfaceVariant = TextSecondaryDark,
-        outline = BorderDark,
-        outlineVariant = TextSecondaryDark,
-        error = ErrorDark,
-        onError = Color.White,
+        // Tertiary - Laranja para destaques
+        tertiary = Color(0xFFF97316),
+        onTertiary = Color(0xFF1C1917),
+        tertiaryContainer = Color(0xFF7C2D12),
+        onTertiaryContainer = Color(0xFFFFEDD5),
+        // Background - Fundo principal
+        background = Color(0xFF0B1120),
+        onBackground = Color(0xFFF1F5F9),
+        // Surface - Cards e componentes
+        surface = Color(0xFF111C2E),
+        onSurface = Color(0xFFF1F5F9),
+        // Surface Variant - Superfícies secundárias
+        surfaceVariant = Color(0xFF1E293B),
+        onSurfaceVariant = Color(0xFFCBD5E1),
+        // Outlines - Bordas e divisores
+        outline = Color(0xFF334155),
+        outlineVariant = Color(0xFF263449),
+        // Error - Erros e alertas
+        error = Color(0xFFEF4444),
+        onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFF7F1D1D),
+        onErrorContainer = Color(0xFFFEE2E2),
+        // Inverse
+        inverseSurface = Color(0xFFE2E8F0),
+        inverseOnSurface = Color(0xFF0F172A),
+        inversePrimary = Color(0xFF1D4ED8),
+        // Scrim
+        scrim = Color(0xFF000000)
     )
 
 @Composable

@@ -18,6 +18,7 @@ fun TelaDeDespesasScreen(
     onExcluirDespesa: (Despesa) -> Unit,
     tripId: String,
     onSalvarDespesa: (Despesa) -> Unit,
+    onVerAcertos: (Despesa) -> Unit,
     modifier: Modifier = Modifier
 ) {
     TelaDeDespesasContent(
@@ -30,6 +31,7 @@ fun TelaDeDespesasScreen(
         onAdicionarDespesa = onAdicionarDespesa,
         onEditarDespesa = onEditarDespesa,
         onExcluirDespesa = onExcluirDespesa,
+        onVerAcertos = onVerAcertos,
         tripId = tripId,
         onSalvarDespesa = onSalvarDespesa,
         modifier = modifier

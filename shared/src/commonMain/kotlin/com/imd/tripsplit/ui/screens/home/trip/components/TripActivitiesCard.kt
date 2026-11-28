@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,12 +47,14 @@ import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
 import com.imd.tripsplit.ui.theme.SpacingXS
 import com.imd.tripsplit.ui.theme.TextSecondary
+import kotlin.math.roundToLong
 
 @Composable
 fun TripActivitiesCard(
     isTripSaved: Boolean = false,
     onManageExpensesClick: () -> Unit = {},
-    onEditActivitiesClick: () -> Unit = {},
+    totalGastos: Double = 0.0,
+    totalPagoOrganizador: Double = 0.0,
     activities: List<TripActivity>,
     participants: List<TripParticipant>,
     onAddActivityClick: () -> Unit,
@@ -65,18 +66,20 @@ fun TripActivitiesCard(
     val participantsById = participants.associateBy { it.id }
     Card(
         shape = RoundedCornerShape(RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
         border =
             BorderStroke(
                 1.dp,
-                BorderLight
+                MaterialTheme.colorScheme.outlineVariant
             ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(SpacingLG)
         ) {
-            // Cabeçalho
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -86,7 +89,7 @@ fun TripActivitiesCard(
                     text = "Roteiro de Atividades",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 // Acesso às despesas da viagem salva
@@ -94,10 +97,12 @@ fun TripActivitiesCard(
                     modifier =
                         Modifier
                             .clip(RoundedCornerShape(RadiusXL))
-                            .background(BlueOcean.copy(alpha = 0.08f))
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer
+                            )
                             .border(
                                 1.dp,
-                                BorderLight,
+                                MaterialTheme.colorScheme.outlineVariant,
                                 RoundedCornerShape(RadiusXL)
                             )
                             .clickable(
@@ -107,7 +112,7 @@ fun TripActivitiesCard(
                             .padding(
                                 horizontal = SpacingSM,
                                 vertical = 2.dp
-                            ),
+                            )
                 ) {
                     Text(
                         text = "Gerenciar despesas",
@@ -121,12 +126,28 @@ fun TripActivitiesCard(
             Spacer(modifier = Modifier.height(SpacingXS))
 
             Text(
-                text = "Atividades já programadas para a viagem:",
+                text = "Resumo financeiro da viagem",
                 fontSize = 12.sp,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(modifier = Modifier.height(SpacingMD))
+
+            ResumoFinanceiroLinha(
+                titulo = "Total de gastos da viagem",
+                valor = formatarMoeda(totalGastos),
+                valorColor = MaterialTheme.colorScheme.onSurface,
             )
 
             Spacer(modifier = Modifier.height(SpacingSM))
+
+            ResumoFinanceiroLinha(
+                titulo = "Total gasto pelo organizador",
+                valor = formatarMoeda(totalPagoOrganizador),
+                valorColor = MaterialTheme.colorScheme.primary,
+            )
+
+            Spacer(modifier = Modifier.height(SpacingMD))
 
             // Lista de atividades
             if (activities.isEmpty()) {
@@ -228,10 +249,6 @@ fun TripActivitiesCard(
                                         fontWeight = FontWeight.Bold,
                                         color = GreenTravel,
                                     )
-
-                                    Spacer(
-                                        modifier = Modifier.width(SpacingSM)
-                                    )
                                 }
 
                                 if (isCreator) {
@@ -309,7 +326,7 @@ fun TripActivitiesCard(
                 }
             }
 
-            if (isCreator) {
+            if (!isTripSaved) {
                 Spacer(modifier = Modifier.height(SpacingSM))
 
                 // Adicionar atividade
@@ -339,11 +356,62 @@ fun TripActivitiesCard(
                 Spacer(modifier = Modifier.height(SpacingXS))
 
                 Text(
-                    text = "💡 Dica: Não definiu todos os passeios? Adicione durante a viagem.",
+                    text = "Salve a viagem para começar a registrar despesas.",
                     fontSize = 11.sp,
-                    color = TextSecondary.copy(alpha = 0.7f),
+                    color =
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = 0.7f
+                        ),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun ResumoFinanceiroLinha(
+    titulo: String,
+    valor: String,
+    valorColor: androidx.compose.ui.graphics.Color,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RadiusMD))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                    RoundedCornerShape(RadiusMD)
+                )
+                .padding(
+                    horizontal = SpacingMD,
+                    vertical = SpacingSM
+                ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = titulo,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+
+        Text(
+            text = valor,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = valorColor,
+        )
+    }
+}
+
+private fun formatarMoeda(valor: Double): String {
+    val centavos = (valor * 100).roundToLong()
+    val reais = centavos / 100
+    val parteDecimal = (centavos % 100).toString().padStart(2, '0')
+
+    return "R$ $reais,$parteDecimal"
 }
