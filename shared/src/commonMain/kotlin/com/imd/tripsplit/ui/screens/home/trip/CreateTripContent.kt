@@ -111,6 +111,29 @@ fun CreateTripContent(
                 onManageExpensesClick = onManageExpensesClick,
                 totalGastos = totalGastos,
                 totalPagoOrganizador = totalPagoOrganizador,
+                onEditActivitiesClick = onEditActivitiesClick,
+                activities = state.activities,
+                participants = state.participants,
+                isCreator = isCreator,
+                onAddActivityClick = {
+                    if (isCreator) {
+                        onAction(CreateTripAction.OpenAddActivityModal)
+                    }
+                },
+                onEditActivity = { activityId ->
+                    if (isCreator) {
+                        onAction(
+                            CreateTripAction.OpenEditActivityModal(activityId)
+                        )
+                    }
+                },
+                onRemoveActivity = { activityId ->
+                    if (isCreator) {
+                        onAction(
+                            CreateTripAction.RequestRemoveActivity(activityId)
+                        )
+                    }
+                },
             )
 
             Spacer(modifier = Modifier.height(SpacingMD))

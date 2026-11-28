@@ -493,13 +493,20 @@ object LocalDataManager {
             )
         }
 
-        val updatedParticipants =
-            trip.participants.filterNot {
-                it.id == participantId
+
+        val updatedParticipants = trip.participants.filterNot { it.id == participantId }
+        val updatedActivities =
+            trip.activities.map { activity ->
+                activity.copy(
+                    participantIds = activity.participantIds.filterNot { it == participantId },
+                )
             }
 
         internalPersistTrip(
-            trip.copy(participants = updatedParticipants)
+            trip.copy(
+                participants = updatedParticipants,
+                activities = updatedActivities,
+            ),
         )
 
         return Result.success(Unit)
