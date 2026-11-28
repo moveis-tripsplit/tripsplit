@@ -8,15 +8,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.imd.tripsplit.data.DespesasRepositoryImpl
 import com.imd.tripsplit.data.TripRepository
 import com.imd.tripsplit.data.toParticipant
+import com.imd.tripsplit.model.Despesa
 import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.model.TripStatus
 import com.imd.tripsplit.model.toUiState
-import com.imd.tripsplit.ui.screens.home.trip.components.AddActivityDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.AddParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.DeleteParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.EditParticipantDialog
+import kotlinx.coroutines.flow.flowOf
 import kotlin.random.Random
 
 @Composable
@@ -33,6 +35,50 @@ fun CreateTripScreen(
         remember(tripId) {
             tripId?.let { TripRepository.getTrip(it) }
         }
+
+    val despesasFlow =
+        remember(tripId) {
+            if (tripId != null) {
+                DespesasRepositoryImpl.observarDespesas(tripId)
+            } else {
+                flowOf<List<Despesa>>(emptyList())
+            }
+        }
+
+    val despesas by despesasFlow.collectAsState(
+        initial = emptyList()
+    )
+
+    val currentUserId = currentUser?.id
+
+    val organizerParticipantIds =
+        remember(editingTrip, currentUserId) {
+            editingTrip?.participants
+                .orEmpty()
+                .filter { participant ->
+                    participant.isOrganizer ||
+                        participant.isCreator ||
+                        (
+                            currentUserId != null &&
+                                (
+                                    participant.userId == currentUserId ||
+                                        participant.id == currentUserId
+                                )
+                        )
+                }
+                .map { it.id }
+                .toSet()
+        }
+
+    val totalGastos = despesas.sumOf { it.valorTotal }
+
+    val totalPagoOrganizador =
+        despesas
+            .filter { despesa ->
+                despesa.pagadorId != null &&
+                    despesa.pagadorId in organizerParticipantIds
+            }
+            .sumOf { it.valorTotal }
 
     val isUserCreator =
         editingTrip == null ||
@@ -76,24 +122,6 @@ fun CreateTripScreen(
         mutableStateOf(
             editingTrip?.toUiState()
                 ?: CreateTripUiState(participants = initialParticipants)
-        )
-    }
-
-    // Diálogo modal para adicionar atividade ao roteiro
-    if (state.showAddActivityModal) {
-        AddActivityDialog(
-            onDismiss = {
-                state =
-                    state.reduce(
-                        CreateTripAction.CloseAddActivityModal
-                    )
-            },
-            onConfirm = { activity ->
-                state =
-                    state.reduce(
-                        CreateTripAction.AddActivity(activity)
-                    )
-            },
         )
     }
 
@@ -380,6 +408,8 @@ fun CreateTripScreen(
         onManageExpensesClick = {
             editingTrip?.id?.let(onManageExpensesClick)
         },
+        totalGastos = totalGastos,
+        totalPagoOrganizador = totalPagoOrganizador,
         modifier = modifier,
     )
 }

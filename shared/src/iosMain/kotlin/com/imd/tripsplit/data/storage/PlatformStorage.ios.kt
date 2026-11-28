@@ -22,7 +22,7 @@ actual class PlatformStorage actual constructor() {
         return try {
             NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null) as? String
         } catch (e: Exception) {
-            nullgit
+            null
         }
     }
 

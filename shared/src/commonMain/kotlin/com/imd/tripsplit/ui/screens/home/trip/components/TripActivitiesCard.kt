@@ -6,21 +6,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,11 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.ui.screens.home.trip.TripActivity
-import com.imd.tripsplit.ui.theme.BackgroundLight
-import com.imd.tripsplit.ui.theme.BlueOcean
-import com.imd.tripsplit.ui.theme.BorderLight
-import com.imd.tripsplit.ui.theme.GreenTravel
 import com.imd.tripsplit.ui.theme.RadiusLG
 import com.imd.tripsplit.ui.theme.RadiusMD
 import com.imd.tripsplit.ui.theme.RadiusXL
@@ -41,38 +31,32 @@ import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
 import com.imd.tripsplit.ui.theme.SpacingXS
-import com.imd.tripsplit.ui.theme.SurfaceLight
-import com.imd.tripsplit.ui.theme.TextPrimary
-import com.imd.tripsplit.ui.theme.TextSecondary
+import kotlin.math.roundToLong
 
 @Composable
 fun TripActivitiesCard(
     isTripSaved: Boolean = false,
     onManageExpensesClick: () -> Unit = {},
-    onEditActivitiesClick: () -> Unit = {},
-    activities: List<TripActivity>,
-    onAddActivityClick: () -> Unit,
-    onRemoveActivity: (String) -> Unit,
-    isCreator: Boolean = true,
+    totalGastos: Double = 0.0,
+    totalPagoOrganizador: Double = 0.0,
     modifier: Modifier = Modifier,
 ) {
     Card(
         shape = RoundedCornerShape(RadiusLG),
         colors =
             CardDefaults.cardColors(
-                containerColor = SurfaceLight
+                containerColor = MaterialTheme.colorScheme.surface
             ),
         border =
             BorderStroke(
                 1.dp,
-                BorderLight
+                MaterialTheme.colorScheme.outlineVariant
             ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(SpacingLG)
         ) {
-            // Cabeçalho
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -82,18 +66,28 @@ fun TripActivitiesCard(
                     text = "Roteiro de Atividades",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                // Botão Editar atividades
-                Box(
+                Text(
+                    text = "Editar despesas",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color =
+                        if (isTripSaved) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     modifier =
                         Modifier
                             .clip(RoundedCornerShape(RadiusXL))
-                            .background(BlueOcean.copy(alpha = 0.08f))
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer
+                            )
                             .border(
                                 1.dp,
-                                BorderLight,
+                                MaterialTheme.colorScheme.outlineVariant,
                                 RoundedCornerShape(RadiusXL)
                             )
                             .clickable(
@@ -103,180 +97,94 @@ fun TripActivitiesCard(
                             .padding(
                                 horizontal = SpacingSM,
                                 vertical = 2.dp
-                            ),
-                ) {
-                    Text(
-                        text = "Editar atividades",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = BlueOcean,
-                    )
-                }
+                            )
+                )
             }
 
             Spacer(modifier = Modifier.height(SpacingXS))
 
             Text(
-                text = "Atividades já programadas para a viagem:",
+                text = "Resumo financeiro da viagem",
                 fontSize = 12.sp,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(modifier = Modifier.height(SpacingMD))
+
+            ResumoFinanceiroLinha(
+                titulo = "Total de gastos da viagem",
+                valor = formatarMoeda(totalGastos),
+                valorColor = MaterialTheme.colorScheme.onSurface,
             )
 
             Spacer(modifier = Modifier.height(SpacingSM))
 
-            // Lista de atividades
-            if (activities.isEmpty()) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(RadiusMD))
-                            .background(BackgroundLight)
-                            .border(
-                                1.dp,
-                                BorderLight,
-                                RoundedCornerShape(RadiusMD)
-                            )
-                            .padding(SpacingMD),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Nenhuma atividade adicionada ainda",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextSecondary,
-                        )
+            ResumoFinanceiroLinha(
+                titulo = "Total gasto pelo organizador",
+                valor = formatarMoeda(totalPagoOrganizador),
+                valorColor = MaterialTheme.colorScheme.primary,
+            )
 
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        Text(
-                            text = "Você pode salvar agora e criar as atividades depois.",
-                            fontSize = 11.sp,
-                            color = TextSecondary.copy(alpha = 0.7f),
-                        )
-                    }
-                }
-            } else {
-                activities.forEach { activity ->
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clip(RoundedCornerShape(RadiusMD))
-                                .background(BackgroundLight)
-                                .border(
-                                    1.dp,
-                                    BorderLight,
-                                    RoundedCornerShape(RadiusMD)
-                                )
-                                .padding(
-                                    horizontal = SpacingMD,
-                                    vertical = SpacingSM
-                                ),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = activity.dateHour,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = BlueOcean
-                                )
-
-                                Text(
-                                    text = activity.title,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-
-                                Text(
-                                    text = "📍 ${activity.location}",
-                                    fontSize = 11.sp,
-                                    color = TextSecondary
-                                )
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (activity.estimatedCost != null) {
-                                    Text(
-                                        text = "R$ ${activity.estimatedCost.toInt()}",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = GreenTravel,
-                                    )
-
-                                    Spacer(
-                                        modifier = Modifier.width(SpacingSM)
-                                    )
-                                }
-
-                                if (isCreator) {
-                                    IconButton(
-                                        onClick = {
-                                            onRemoveActivity(activity.id)
-                                        },
-                                        modifier = Modifier.size(24.dp),
-                                    ) {
-                                        Text(
-                                            text = "✕",
-                                            fontSize = 12.sp,
-                                            color = TextSecondary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (isCreator) {
+            if (!isTripSaved) {
                 Spacer(modifier = Modifier.height(SpacingSM))
 
-                // Adicionar atividade
-                Button(
-                    onClick = onAddActivityClick,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = BlueOcean,
-                            contentColor = SurfaceLight,
-                        ),
-                    border =
-                        BorderStroke(
-                            1.dp,
-                            BlueOcean
-                        ),
-                    shape = RoundedCornerShape(RadiusMD),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = "+ Adicionar atividade ao roteiro",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(SpacingXS))
-
                 Text(
-                    text = "💡 Dica: Não definiu todos os passeios? Adicione durante a viagem.",
+                    text = "Salve a viagem para começar a registrar despesas.",
                     fontSize = 11.sp,
-                    color = TextSecondary.copy(alpha = 0.7f),
+                    color =
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = 0.7f
+                        ),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun ResumoFinanceiroLinha(
+    titulo: String,
+    valor: String,
+    valorColor: androidx.compose.ui.graphics.Color,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RadiusMD))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                    RoundedCornerShape(RadiusMD)
+                )
+                .padding(
+                    horizontal = SpacingMD,
+                    vertical = SpacingSM
+                ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = titulo,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+
+        Text(
+            text = valor,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = valorColor,
+        )
+    }
+}
+
+private fun formatarMoeda(valor: Double): String {
+    val centavos = (valor * 100).roundToLong()
+    val reais = centavos / 100
+    val parteDecimal = (centavos % 100).toString().padStart(2, '0')
+
+    return "R$ $reais,$parteDecimal"
 }

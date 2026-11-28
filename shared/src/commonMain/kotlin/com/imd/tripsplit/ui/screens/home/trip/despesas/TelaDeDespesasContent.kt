@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,23 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.OrigemDespesa
 import com.imd.tripsplit.model.Participant
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.DespesaCard
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ModalCadastroDespesa
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ResumoFinanceiro
-import com.imd.tripsplit.ui.theme.BackgroundLight
-import com.imd.tripsplit.ui.theme.BlueOcean
+import com.imd.tripsplit.ui.theme.BackgroundDark
 import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.TextPrimary
-import com.imd.tripsplit.ui.theme.TextSecondary
-import kotlin.random.Random
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,47 +53,57 @@ fun TelaDeDespesasContent(
     onExcluirDespesa: (Despesa) -> Unit,
     tripId: String = "",
     onSalvarDespesa: (Despesa) -> Unit = {},
+    onVerAcertos: (Despesa) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var mostrarModal by remember { mutableStateOf(false) }
+    var mostrarModal by remember {
+        mutableStateOf(false)
+    }
+
+    var despesaEmEdicao by remember {
+        mutableStateOf<Despesa?>(null)
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BackgroundLight,
+        containerColor = BackgroundDark,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = "Despesas $nomeViagem",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
                     Text(
-                        text = "←",
-                        color = TextPrimary,
+                        text = "← voltar",
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .padding(horizontal = SpacingMD)
-                                .clickable { onVoltar() }
+                                .clickable {
+                                    onVoltar()
+                                }
                     )
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = BackgroundLight,
-                        scrolledContainerColor = BackgroundLight
+                        containerColor = MaterialTheme.colorScheme.background,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surface
                     )
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
+                    despesaEmEdicao = null
                     mostrarModal = true
                     onAdicionarDespesa()
                 },
-                containerColor = BlueOcean,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Text(
                     text = "+ Cadastrar despesa",
@@ -121,13 +126,18 @@ fun TelaDeDespesasContent(
                     Modifier
                         .fillMaxSize()
                         .padding(
-                            horizontal = if (isWideScreen) SpacingSM else SpacingLG
+                            horizontal =
+                                if (isWideScreen) {
+                                    SpacingLG
+                                } else {
+                                    SpacingSM
+                                }
                         )
                         .widthIn(max = 840.dp)
                         .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(SpacingLG)
             ) {
-                // Resumo financeiro
+                // RESUMO FINANCEIRO
                 if (isWideScreen) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -166,7 +176,7 @@ fun TelaDeDespesasContent(
 
                 Text(
                     text = "Despesas cadastradas",
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -181,30 +191,42 @@ fun TelaDeDespesasContent(
                     ) {
                         Text(
                             text = "Nenhuma despesa cadastrada",
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold
                         )
 
                         Text(
                             text = "Adicione uma despesa para começar a organizar os gastos da viagem.",
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(SpacingMD),
-                        contentPadding = PaddingValues(bottom = 88.dp)
+                        contentPadding =
+                            PaddingValues(
+                                bottom = 88.dp
+                            )
                     ) {
                         items(
                             items = despesas,
                             key = { it.id }
                         ) { despesa ->
+
                             DespesaCard(
                                 despesa = despesa,
                                 participantes = participantes,
-                                onEditar = { onEditarDespesa(despesa) },
-                                onExcluir = { onExcluirDespesa(despesa) }
+                                onVerAcertos = {
+                                    onVerAcertos(despesa)
+                                },
+                                onEditar = {
+                                    despesaEmEdicao = despesa
+                                    mostrarModal = true
+                                },
+                                onExcluir = {
+                                    onExcluirDespesa(despesa)
+                                }
                             )
                         }
                     }
@@ -213,30 +235,26 @@ fun TelaDeDespesasContent(
         }
     }
 
-    // Modal de cadastro
+    // MODAL DE CADASTRO E EDIÇÃO
     if (mostrarModal) {
         ModalCadastroDespesa(
             participantes = participantes,
+            tripId = tripId,
+            despesa = despesaEmEdicao,
             onFechar = {
                 mostrarModal = false
+                despesaEmEdicao = null
             },
-            onSalvar = { descricao, valor, pagadorId, participantesIds ->
+            onSalvar = { despesaAtualizada ->
 
-                val novaDespesa =
-                    Despesa(
-                        id = Random.nextLong().toString(),
-                        tripId = tripId,
-                        descricao = descricao,
-                        valorTotal = valor,
-                        pagadorId = pagadorId,
-                        participantesIds = participantesIds,
-                        pagamentos = emptyList(),
-                        origem = OrigemDespesa.MANUAL,
-                        data = ""
-                    )
+                if (despesaEmEdicao != null) {
+                    onEditarDespesa(despesaAtualizada)
+                } else {
+                    onSalvarDespesa(despesaAtualizada)
+                }
 
-                onSalvarDespesa(novaDespesa)
                 mostrarModal = false
+                despesaEmEdicao = null
             }
         )
     }

@@ -22,6 +22,7 @@ import com.imd.tripsplit.presentation.trip.expenses.TelaDeDespesasScreen
 import com.imd.tripsplit.ui.screens.home.HomeScreen
 import com.imd.tripsplit.ui.screens.home.perfil.PerfilScreen
 import com.imd.tripsplit.ui.screens.home.trip.CreateTripScreen
+import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeAcertosScreen
 import com.imd.tripsplit.ui.screens.login.LoginScreen
 import com.imd.tripsplit.ui.screens.login.cadastro.RegisterScreen
 import kotlinx.coroutines.launch
@@ -90,16 +91,17 @@ fun TripSplitNavHost(
 
         // HOME
         composable<Route.Home> {
-            val trips by TripRepository.trips.collectAsState()
-
             val allTrips by TripRepository.trips.collectAsState()
             val currentUser by com.imd.tripsplit.data.UserRepository.currentUser.collectAsState()
+
             val userTrips =
                 remember(allTrips, currentUser) {
                     val user = currentUser
+
                     if (user != null) {
                         val uid = user.id
                         val uEmail = user.email.trim()
+
                         allTrips.filter { trip ->
                             trip.userId == uid ||
                                 trip.userId.isBlank() ||
@@ -107,7 +109,10 @@ fun TripSplitNavHost(
                                     (p.userId != null && p.userId == uid) ||
                                         (
                                             !p.email.isNullOrBlank() &&
-                                                p.email.trim().equals(uEmail, ignoreCase = true)
+                                                p.email.trim().equals(
+                                                    uEmail,
+                                                    ignoreCase = true
+                                                )
                                         )
                                 }
                         }
@@ -190,7 +195,6 @@ fun TripSplitNavHost(
                     TripRepository.getTrip(args.tripId)
                 }
 
-            // Observa as despesas cadastradas para esta viagem
             val despesas by DespesasRepositoryImpl
                 .observarDespesas(args.tripId)
                 .collectAsState(initial = emptyList())
@@ -208,22 +212,75 @@ fun TripSplitNavHost(
                     navController.popBackStack()
                 },
                 onAdicionarDespesa = {
-                    // O modal já é controlado pela própria tela.
+                    // O modal é controlado pela própria tela.
                 },
                 onSalvarDespesa = { despesa ->
                     scope.launch {
                         DespesasRepositoryImpl.adicionar(despesa)
                     }
                 },
-                onEditarDespesa = {
-                    // A edição será conectada posteriormente.
+                onEditarDespesa = { despesa ->
+                    scope.launch {
+                        DespesasRepositoryImpl.atualizar(despesa)
+                    }
                 },
                 onExcluirDespesa = { despesa ->
                     scope.launch {
                         DespesasRepositoryImpl.excluir(despesa.id)
                     }
+                },
+                onVerAcertos = { despesa ->
+                    navController.navigate(
+                        Route.DespesaAcertos(
+                            tripId = args.tripId,
+                            despesaId = despesa.id
+                        )
+                    )
                 }
             )
+        }
+
+        // ACERTOS DE UMA DESPESA
+        composable<Route.DespesaAcertos> { entry ->
+
+            val args = entry.toRoute<Route.DespesaAcertos>()
+
+            val trip =
+                remember(args.tripId) {
+                    TripRepository.getTrip(args.tripId)
+                }
+
+            val despesas by DespesasRepositoryImpl
+                .observarDespesas(args.tripId)
+                .collectAsState(initial = emptyList())
+
+            val despesa =
+                despesas.find {
+                    it.id == args.despesaId
+                }
+
+            val scope = rememberCoroutineScope()
+
+            if (despesa != null) {
+                TelaDeAcertosScreen(
+                    despesa = despesa,
+                    participantes = trip?.participants ?: emptyList(),
+                    onVoltar = {
+                        navController.popBackStack()
+                    },
+                    onAtualizarDespesa = { despesaAtualizada ->
+                        scope.launch {
+                            DespesasRepositoryImpl.atualizar(
+                                despesaAtualizada
+                            )
+                        }
+                    }
+                )
+            } else {
+                androidx.compose.material3.Text(
+                    text = "Despesa não encontrada."
+                )
+            }
         }
     }
 }

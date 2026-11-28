@@ -1,3 +1,4 @@
+
 package com.imd.tripsplit.ui.screens.home.trip.components.participants
 
 import androidx.compose.foundation.BorderStroke
@@ -55,11 +56,20 @@ fun TripParticipantsCard(
 ) {
     Card(
         shape = RoundedCornerShape(RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+        border =
+            BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant
+            ),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(SpacingLG)) {
+        Column(
+            modifier = Modifier.padding(SpacingLG)
+        ) {
             TripParticipantsHeader(count = participants.size)
 
             if (errorMessage != null) {
@@ -121,8 +131,15 @@ private fun TripParticipantsHeader(count: Int) {
                 Modifier
                     .clip(RoundedCornerShape(RadiusXL))
                     .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(RadiusXL))
-                    .padding(horizontal = SpacingSM, vertical = 4.dp),
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant,
+                        RoundedCornerShape(RadiusXL)
+                    )
+                    .padding(
+                        horizontal = SpacingSM,
+                        vertical = 4.dp
+                    ),
         ) {
             Text(
                 text = "Pode adicionar depois",
@@ -169,7 +186,11 @@ private fun AddParticipantButton(onClick: () -> Unit) {
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        border =
+            BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.primary
+            ),
         shape = RoundedCornerShape(RadiusMD),
         modifier =
             Modifier
@@ -185,7 +206,9 @@ private fun AddParticipantButton(onClick: () -> Unit) {
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )
+
             Spacer(modifier = Modifier.size(SpacingSM))
+
             Text(
                 text = "Convidar ou adicionar participantes",
                 fontSize = 14.sp,
@@ -208,6 +231,7 @@ private fun ParticipantFooterNotice() {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp),
         )
+
         Text(
             text = "Amigos sem o app instalado também podem ser adicionados.",
             fontSize = 12.sp,

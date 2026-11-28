@@ -1,4 +1,3 @@
-
 package com.imd.tripsplit.ui.screens.home.trip
 
 import androidx.compose.foundation.background
@@ -42,7 +41,8 @@ fun CreateTripContent(
     isEditing: Boolean = false,
     isTripSaved: Boolean = false,
     onManageExpensesClick: () -> Unit = {},
-    onEditActivitiesClick: () -> Unit = {},
+    totalGastos: Double = 0.0,
+    totalPagoOrganizador: Double = 0.0,
 ) {
     val scrollState = rememberScrollState()
 
@@ -66,7 +66,7 @@ fun CreateTripContent(
                     .padding(bottom = 100.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            // 1. Barra de Navegação + Introdução
+            // 1. Barra de navegação + introdução
             CreateTripHeader(
                 onBackClick = onBackClick,
                 isEditing = isEditing,
@@ -75,7 +75,7 @@ fun CreateTripContent(
 
             Spacer(modifier = Modifier.height(SpacingLG))
 
-            // 2. Informações Gerais
+            // 2. Informações gerais
             TripInfoCard(
                 title = state.title,
                 description = state.description,
@@ -90,7 +90,7 @@ fun CreateTripContent(
 
             Spacer(modifier = Modifier.height(SpacingMD))
 
-            // 3. Período e Datas
+            // 3. Período e datas
             TripDatesCard(
                 startDate = state.startDate,
                 endDate = state.endDate,
@@ -105,23 +105,12 @@ fun CreateTripContent(
 
             Spacer(modifier = Modifier.height(SpacingMD))
 
-            // 4. Roteiro de Atividades
+            // 4. Resumo financeiro e acesso às despesas
             TripActivitiesCard(
                 isTripSaved = isTripSaved,
                 onManageExpensesClick = onManageExpensesClick,
-                onEditActivitiesClick = onEditActivitiesClick,
-                activities = state.activities,
-                onAddActivityClick = {
-                    if (isCreator) {
-                        onAction(CreateTripAction.OpenAddActivityModal)
-                    }
-                },
-                onRemoveActivity = {
-                    if (isCreator) {
-                        onAction(CreateTripAction.RemoveActivity(it))
-                    }
-                },
-                isCreator = isCreator,
+                totalGastos = totalGastos,
+                totalPagoOrganizador = totalPagoOrganizador,
             )
 
             Spacer(modifier = Modifier.height(SpacingMD))
@@ -142,7 +131,9 @@ fun CreateTripContent(
                 onEditParticipant =
                     if (isOrganizer) {
                         {
-                            onAction(CreateTripAction.OpenEditParticipantModal(it))
+                            onAction(
+                                CreateTripAction.OpenEditParticipantModal(it)
+                            )
                         }
                     } else {
                         null
@@ -150,7 +141,9 @@ fun CreateTripContent(
                 onDeleteParticipant =
                     if (isOrganizer) {
                         {
-                            onAction(CreateTripAction.OpenDeleteParticipantModal(it))
+                            onAction(
+                                CreateTripAction.OpenDeleteParticipantModal(it)
+                            )
                         }
                     } else {
                         null
@@ -162,7 +155,7 @@ fun CreateTripContent(
             )
         }
 
-        // 6. Rodapé Fixo Inferior
+        // 6. Rodapé fixo inferior
         CreateTripBottomBar(
             isLoading = state.isLoading,
             onSubmitClick = onSubmitClick,
