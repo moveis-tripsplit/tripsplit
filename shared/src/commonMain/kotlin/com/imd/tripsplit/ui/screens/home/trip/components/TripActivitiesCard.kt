@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -12,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,8 +46,8 @@ import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
 import com.imd.tripsplit.ui.theme.SpacingXS
-import kotlin.math.roundToLong
 import com.imd.tripsplit.ui.theme.TextSecondary
+import kotlin.math.roundToLong
 
 @Composable
 fun TripActivitiesCard(
@@ -52,7 +55,6 @@ fun TripActivitiesCard(
     onManageExpensesClick: () -> Unit = {},
     totalGastos: Double = 0.0,
     totalPagoOrganizador: Double = 0.0,
-    onEditActivitiesClick: () -> Unit = {},
     activities: List<TripActivity>,
     participants: List<TripParticipant>,
     onAddActivityClick: () -> Unit,
@@ -68,7 +70,6 @@ fun TripActivitiesCard(
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border =
             BorderStroke(
                 1.dp,
@@ -91,16 +92,6 @@ fun TripActivitiesCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                Text(
-                    text = "Editar despesas",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color =
-                        if (isTripSaved) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
                 // Acesso às despesas da viagem salva
                 Box(
                     modifier =
@@ -122,8 +113,6 @@ fun TripActivitiesCard(
                                 horizontal = SpacingSM,
                                 vertical = 2.dp
                             )
-                )
-                            ),
                 ) {
                     Text(
                         text = "Gerenciar despesas",
@@ -149,6 +138,17 @@ fun TripActivitiesCard(
                 valor = formatarMoeda(totalGastos),
                 valorColor = MaterialTheme.colorScheme.onSurface,
             )
+
+            Spacer(modifier = Modifier.height(SpacingSM))
+
+            ResumoFinanceiroLinha(
+                titulo = "Total gasto pelo organizador",
+                valor = formatarMoeda(totalPagoOrganizador),
+                valorColor = MaterialTheme.colorScheme.primary,
+            )
+
+            Spacer(modifier = Modifier.height(SpacingMD))
+
             // Lista de atividades
             if (activities.isEmpty()) {
                 Box(
@@ -249,14 +249,8 @@ fun TripActivitiesCard(
                                         fontWeight = FontWeight.Bold,
                                         color = GreenTravel,
                                     )
+                                }
 
-            Spacer(modifier = Modifier.height(SpacingSM))
-
-            ResumoFinanceiroLinha(
-                titulo = "Total gasto pelo organizador",
-                valor = formatarMoeda(totalPagoOrganizador),
-                valorColor = MaterialTheme.colorScheme.primary,
-            )
                                 if (isCreator) {
                                     TextButton(
                                         onClick = { onEditActivity(activity.id) },

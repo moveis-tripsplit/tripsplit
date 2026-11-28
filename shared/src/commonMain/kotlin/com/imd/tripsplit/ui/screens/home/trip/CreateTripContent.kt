@@ -111,7 +111,6 @@ fun CreateTripContent(
                 onManageExpensesClick = onManageExpensesClick,
                 totalGastos = totalGastos,
                 totalPagoOrganizador = totalPagoOrganizador,
-                onEditActivitiesClick = onEditActivitiesClick,
                 activities = state.activities,
                 participants = state.participants,
                 isCreator = isCreator,

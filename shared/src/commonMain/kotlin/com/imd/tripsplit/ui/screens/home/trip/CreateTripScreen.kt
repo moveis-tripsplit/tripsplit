@@ -1,3 +1,4 @@
+
 package com.imd.tripsplit.ui.screens.home.trip
 
 import androidx.compose.foundation.layout.Column
@@ -21,17 +22,18 @@ import androidx.compose.ui.Modifier
 import com.imd.tripsplit.data.DespesasRepositoryImpl
 import com.imd.tripsplit.data.TripRepository
 import com.imd.tripsplit.data.toParticipant
-import com.imd.tripsplit.model.Despesa
 import com.imd.tripsplit.domain.activityDateError
 import com.imd.tripsplit.domain.tripDateRange
+import com.imd.tripsplit.model.Despesa
 import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.model.TripStatus
 import com.imd.tripsplit.model.toUiState
+import com.imd.tripsplit.ui.screens.home.trip.components.AddActivityDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.AddParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.DeleteParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.EditParticipantDialog
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -140,6 +142,7 @@ fun CreateTripScreen(
                     ?: CreateTripUiState(participants = initialParticipants),
             )
         }
+
     val state by formState.collectAsState()
 
     val pendingRemoteDeletions = remember(tripId) { mutableSetOf<String>() }
@@ -188,12 +191,16 @@ fun CreateTripScreen(
                                     .filter { it.remoteId != null }
                                     .associateBy { it.remoteId }
 
-                            val drafts = current.activities.filter { it.remoteId == null }
+                            val drafts =
+                                current.activities.filter { it.remoteId == null }
+
                             val usedIds = drafts.mapTo(mutableSetOf()) { it.id }
 
                             val syncedActivities =
                                 remoteActivities
-                                    .filterNot { remote -> remote.remoteId in pendingRemoteDeletions }
+                                    .filterNot { remote ->
+                                        remote.remoteId in pendingRemoteDeletions
+                                    }
                                     .map { remote ->
                                         val previous = localByRemoteId[remote.remoteId]
                                         var localId = previous?.id ?: remote.id
@@ -219,7 +226,9 @@ fun CreateTripScreen(
     }
 
     var tripDateSaveError by remember(tripId) { mutableStateOf<String?>(null) }
+
     val scope = rememberCoroutineScope()
+
     var savingParticipant by remember(tripId) { mutableStateOf(false) }
     var savingTrip by remember(tripId) { mutableStateOf(false) }
     var activitySyncError by remember(tripId) { mutableStateOf<String?>(null) }
@@ -233,12 +242,14 @@ fun CreateTripScreen(
         if (savingParticipant) return
 
         val nextState = formState.value.reduce(action)
+
         if (editingTrip == null || nextState.participantErrorMessage != null) {
             formState.value = nextState
             return
         }
 
         savingParticipant = true
+
         scope.launch {
             try {
                 persist(editingTrip)
@@ -247,7 +258,8 @@ fun CreateTripScreen(
                     }
                     .onFailure { error ->
                         participantSaveError =
-                            error.message ?: "Não foi possível salvar a alteração do participante."
+                            error.message
+                                ?: "Não foi possível salvar a alteração do participante."
                     }
             } finally {
                 savingParticipant = false
@@ -268,21 +280,6 @@ fun CreateTripScreen(
         )
     }
 
-    // Diálogo modal para adicionar participante
-    if (state.showAddParticipantModal) {
-        AddParticipantDialog(
-            isCreator = isUserCreator,
-            onDismiss = {
-                state =
-                    state.reduce(
-                        CreateTripAction.CloseAddParticipantModal
-                    )
-            },
-            onConfirm = { participant ->
-                if (isUserCreator) {
-                    state =
-                        state.reduce(
-                            CreateTripAction.AddParticipant(participant)
     // Diálogo modal para adicionar atividade ao roteiro
     val editingActivityId = state.editingActivityId
 
@@ -301,7 +298,10 @@ fun CreateTripScreen(
             endDate = state.endDate,
             initialActivity = initialActivity,
             onDismiss = {
-                formState.value = formState.value.reduce(CreateTripAction.CloseAddActivityModal)
+                formState.value =
+                    formState.value.reduce(
+                        CreateTripAction.CloseAddActivityModal
+                    )
             },
             onConfirm = { activity ->
                 val action =
@@ -318,6 +318,7 @@ fun CreateTripScreen(
         )
     }
 
+    // Diálogo para confirmar exclusão de atividade
     val pendingDeleteActivityId = state.pendingDeleteActivityId
 
     if (pendingDeleteActivityId != null) {
@@ -354,7 +355,6 @@ fun CreateTripScreen(
                             activityToDelete.remoteId?.let { remoteId ->
                                 pendingRemoteDeletions.add(remoteId)
                             }
-                            changedActivityIds.remove(activityToDelete.id)
 
                             formState.update { current ->
                                 current.reduce(
@@ -403,7 +403,8 @@ fun CreateTripScreen(
                 formState.update { current ->
                     current.copy(
                         showAddParticipantModal = false,
-                        participantErrorMessage = "Apenas o criador da viagem pode adicionar participantes.",
+                        participantErrorMessage =
+                            "Apenas o criador da viagem pode adicionar participantes.",
                     )
                 }
             }
@@ -413,12 +414,16 @@ fun CreateTripScreen(
                 onDismiss = {
                     if (!savingParticipant) {
                         formState.update { current ->
-                            current.reduce(CreateTripAction.CloseAddParticipantModal)
+                            current.reduce(
+                                CreateTripAction.CloseAddParticipantModal
+                            )
                         }
                     }
                 },
                 onConfirm = { participant ->
-                    applyParticipantChange(CreateTripAction.AddParticipant(participant)) { trip ->
+                    applyParticipantChange(
+                        CreateTripAction.AddParticipant(participant),
+                    ) { trip ->
                         TripRepository.addParticipant(
                             tripId = trip.id,
                             participant = participant.toParticipant(),
@@ -438,7 +443,8 @@ fun CreateTripScreen(
                 formState.update { current ->
                     current.copy(
                         editingParticipant = null,
-                        participantErrorMessage = "Participantes não têm permissão para editar participantes. Apenas organizadores têm essa permissão.",
+                        participantErrorMessage =
+                            "Participantes não têm permissão para editar participantes. Apenas organizadores têm essa permissão.",
                     )
                 }
             }
@@ -449,11 +455,16 @@ fun CreateTripScreen(
                 isCreatorUser = isUserCreator,
                 onDismiss = {
                     if (!savingParticipant) {
-                        formState.value = formState.value.reduce(CreateTripAction.CloseEditParticipantModal)
+                        formState.value =
+                            formState.value.reduce(
+                                CreateTripAction.CloseEditParticipantModal
+                            )
                     }
                 },
                 onConfirm = { updated ->
-                    applyParticipantChange(CreateTripAction.UpdateParticipant(updated)) { trip ->
+                    applyParticipantChange(
+                        CreateTripAction.UpdateParticipant(updated),
+                    ) { trip ->
                         TripRepository.updateParticipant(
                             tripId = trip.id,
                             participant = updated.toParticipant(),
@@ -473,7 +484,8 @@ fun CreateTripScreen(
                 formState.update { current ->
                     current.copy(
                         deletingParticipant = null,
-                        participantErrorMessage = "Apenas organizadores podem excluir participantes da viagem.",
+                        participantErrorMessage =
+                            "Apenas organizadores podem excluir participantes da viagem.",
                     )
                 }
             }
@@ -483,7 +495,10 @@ fun CreateTripScreen(
                 errorMessage = state.participantErrorMessage,
                 onDismiss = {
                     if (!savingParticipant) {
-                        formState.value = formState.value.reduce(CreateTripAction.CloseDeleteParticipantModal)
+                        formState.value =
+                            formState.value.reduce(
+                                CreateTripAction.CloseDeleteParticipantModal
+                            )
                     }
                 },
                 onConfirm = {
@@ -525,6 +540,7 @@ fun CreateTripScreen(
                 text = message,
                 color = MaterialTheme.colorScheme.error,
             )
+
             TextButton(onClick = { activityLoadAttempt++ }) {
                 Text("Tentar novamente")
             }
@@ -547,6 +563,7 @@ fun CreateTripScreen(
                         onTripCreatedSuccess(savedTripId)
                     } else {
                         val detail = result.exceptionOrNull()?.message.orEmpty()
+
                         activitySyncError =
                             "A viagem foi salva neste aparelho. A sincronização do roteiro ficou pendente. $detail"
                     }
@@ -574,6 +591,7 @@ fun CreateTripScreen(
                     TextButton(
                         onClick = {
                             val savedId = locallySavedTripId
+
                             if (savedId != null) {
                                 activitySyncError = null
                                 finishTripSave(savedId)
@@ -586,7 +604,9 @@ fun CreateTripScreen(
                 dismissButton = {
                     TextButton(
                         onClick = {
-                            locallySavedTripId?.let { onTripCreatedSuccess(it) }
+                            locallySavedTripId?.let {
+                                onTripCreatedSuccess(it)
+                            }
                         },
                     ) {
                         Text("Concluir offline")
@@ -597,17 +617,21 @@ fun CreateTripScreen(
 
         CreateTripContent(
             state = state,
-            onAction = { action -> formState.value = formState.value.reduce(action) },
+            onAction = { action ->
+                formState.value = formState.value.reduce(action)
+            },
             onSubmitClick = {
                 if (savingTrip || savingParticipant || activitySyncError != null) {
                     return@CreateTripContent
                 }
+
                 if (editingTrip != null && !isUserCreator) {
                     onBackClick()
                     return@CreateTripContent
                 }
 
                 val period = tripDateRange(state.startDate, state.endDate)
+
                 if (period == null) {
                     tripDateSaveError = "Confira as datas de início e término da viagem."
                     return@CreateTripContent
@@ -615,15 +639,20 @@ fun CreateTripScreen(
 
                 for (activity in state.activities) {
                     val error = activityDateError(activity.dateHour, period)
+
                     if (error != null) {
-                        tripDateSaveError = "Confira a atividade “${activity.title}”. $error"
+                        tripDateSaveError =
+                            "Confira a atividade “${activity.title}”. $error"
                         return@CreateTripContent
                     }
                 }
 
                 if (editingTrip != null) {
-                    val latestTrip = TripRepository.getTrip(editingTrip.id) ?: editingTrip
+                    val latestTrip =
+                        TripRepository.getTrip(editingTrip.id) ?: editingTrip
+
                     val presentIds = state.activities.map { it.id }.toSet()
+
                     val updateResult =
                         TripRepository.updateTrip(
                             latestTrip.copy(
@@ -633,7 +662,16 @@ fun CreateTripScreen(
                                 endDate = state.endDate,
                                 participants =
                                     state.participants.map { p ->
-                                        val isCreator = p.isCreator || (editingTrip.userId.isNotBlank() && (p.userId == editingTrip.userId || p.id == editingTrip.userId))
+                                        val isCreator =
+                                            p.isCreator ||
+                                                (
+                                                    editingTrip.userId.isNotBlank() &&
+                                                        (
+                                                            p.userId == editingTrip.userId ||
+                                                                p.id == editingTrip.userId
+                                                        )
+                                                )
+
                                         p.toParticipant().copy(
                                             isCreator = isCreator,
                                             isOrganizer = if (isCreator) true else p.isOrganizer,
@@ -646,29 +684,56 @@ fun CreateTripScreen(
                                         .distinct()
                                         .filter { it in presentIds },
                                 pendingActivityDeleteIds =
-                                    (latestTrip.pendingActivityDeleteIds + pendingRemoteDeletions).distinct(),
+                                    (latestTrip.pendingActivityDeleteIds + pendingRemoteDeletions)
+                                        .distinct(),
                             ),
                             requesterUserId = currentUser?.id,
                             requesterEmail = currentUser?.email,
                         )
+
                     updateResult
-                        .onSuccess { finishTripSave(it.id) }
+                        .onSuccess {
+                            finishTripSave(it.id)
+                        }
                         .onFailure { error ->
-                            tripDateSaveError = error.message ?: "Não foi possível salvar a viagem."
+                            tripDateSaveError =
+                                error.message ?: "Não foi possível salvar a viagem."
                         }
                 } else {
                     val current = currentUser
-                    val currentUserId = current?.id ?: ""
+                    val newCurrentUserId = current?.id ?: ""
+
                     val defaultParticipants =
                         state.participants.map { p ->
-                            val isCreator = p.isCreator || (currentUserId.isNotBlank() && (p.userId == currentUserId || p.id == currentUserId))
+                            val isCreator =
+                                p.isCreator ||
+                                    (
+                                        newCurrentUserId.isNotBlank() &&
+                                            (
+                                                p.userId == newCurrentUserId ||
+                                                    p.id == newCurrentUserId
+                                            )
+                                    )
+
                             p.toParticipant().copy(
                                 isCreator = isCreator,
                                 isOrganizer = if (isCreator) true else p.isOrganizer,
                                 role = if (isCreator) "Organizador" else p.role,
                             )
                         }.let { list ->
-                            if (current != null && list.none { it.isCreator || (currentUserId.isNotBlank() && (it.userId == currentUserId || it.id == currentUserId)) }) {
+                            if (
+                                current != null &&
+                                list.none {
+                                    it.isCreator ||
+                                        (
+                                            newCurrentUserId.isNotBlank() &&
+                                                (
+                                                    it.userId == newCurrentUserId ||
+                                                        it.id == newCurrentUserId
+                                                )
+                                        )
+                                }
+                            ) {
                                 listOf(
                                     com.imd.tripsplit.model.Participant(
                                         id = current.id,
@@ -686,27 +751,10 @@ fun CreateTripScreen(
                             }
                         }
 
-                TripRepository.addTrip(trip)
-                onTripCreatedSuccess(trip.id)
-            }
-        },
-        onBackClick = onBackClick,
-        isOrganizer = isUserOrganizer,
-        isCreator = isUserCreator,
-        currentUserId = currentUser?.id,
-        isEditing = editingTrip != null,
-        isTripSaved = editingTrip != null,
-        onManageExpensesClick = {
-            editingTrip?.id?.let(onManageExpensesClick)
-        },
-        totalGastos = totalGastos,
-        totalPagoOrganizador = totalPagoOrganizador,
-        modifier = modifier,
-    )
                     val trip =
                         Trip(
                             id = "trip-${Random.nextInt(1000, 9999)}",
-                            userId = currentUserId,
+                            userId = newCurrentUserId,
                             title = state.title.trim(),
                             description = state.description.trim(),
                             destination = state.title.trim(),
@@ -717,8 +765,10 @@ fun CreateTripScreen(
                             endDate = state.endDate,
                             participants = defaultParticipants,
                             activities = state.activities,
-                            pendingActivityUpsertIds = state.activities.map { it.id }.distinct(),
+                            pendingActivityUpsertIds =
+                                state.activities.map { it.id }.distinct(),
                         )
+
                     TripRepository.addTrip(trip)
                     finishTripSave(trip.id)
                 }
@@ -729,7 +779,11 @@ fun CreateTripScreen(
             currentUserId = currentUser?.id,
             isEditing = editingTrip != null,
             isTripSaved = editingTrip != null,
-            onManageExpensesClick = { editingTrip?.id?.let(onManageExpensesClick) },
+            onManageExpensesClick = {
+                editingTrip?.id?.let(onManageExpensesClick)
+            },
+            totalGastos = totalGastos,
+            totalPagoOrganizador = totalPagoOrganizador,
             modifier = Modifier.weight(1f),
         )
     }

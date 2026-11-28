@@ -493,7 +493,6 @@ object LocalDataManager {
             )
         }
 
-
         val updatedParticipants = trip.participants.filterNot { it.id == participantId }
         val updatedActivities =
             trip.activities.map { activity ->
