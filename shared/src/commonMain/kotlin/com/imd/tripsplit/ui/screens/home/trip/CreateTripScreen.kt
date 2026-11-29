@@ -164,65 +164,6 @@ fun CreateTripScreen(
         ) {
             return@LaunchedEffect
         }
-
-        val activitiesAtStart = formState.value.activities
-
-        loadingActivities = true
-        activityLoadError = null
-
-        try {
-            TripRepository.fetchActivities(savedTrip.id)
-                .onSuccess { remoteActivities ->
-                    formState.update { current ->
-                        val editingRoster =
-                            current.showAddActivityModal ||
-                                current.pendingDeleteActivityId != null
-
-                        if (
-                            editingRoster ||
-                            current.activities != activitiesAtStart ||
-                            changedActivityIds.isNotEmpty() ||
-                            pendingRemoteDeletions.isNotEmpty()
-                        ) {
-                            current
-                        } else {
-                            val localByRemoteId =
-                                current.activities
-                                    .filter { it.remoteId != null }
-                                    .associateBy { it.remoteId }
-
-                            val drafts =
-                                current.activities.filter { it.remoteId == null }
-
-                            val usedIds = drafts.mapTo(mutableSetOf()) { it.id }
-
-                            val syncedActivities =
-                                remoteActivities
-                                    .filterNot { remote ->
-                                        remote.remoteId in pendingRemoteDeletions
-                                    }
-                                    .map { remote ->
-                                        val previous = localByRemoteId[remote.remoteId]
-                                        var localId = previous?.id ?: remote.id
-
-                                        while (!usedIds.add(localId)) {
-                                            localId = "remote-$localId"
-                                        }
-
-                                        remote.copy(id = localId)
-                                    }
-
-                            current.copy(activities = drafts + syncedActivities)
-                        }
-                    }
-                }
-                .onFailure {
-                    activityLoadError =
-                        "Não foi possível atualizar o roteiro. As atividades locais continuam disponíveis."
-                }
-        } finally {
-            loadingActivities = false
-        }
     }
 
     var tripDateSaveError by remember(tripId) { mutableStateOf<String?>(null) }
