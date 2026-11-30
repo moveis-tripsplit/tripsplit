@@ -70,3 +70,24 @@ data class ActivityRequest(
 data class ErrorResponse(
     val message: String,
 )
+
+/**
+ * Cobrança feita pelo responsável por uma despesa (credor) a um participante que ainda deve (devedor).
+ * Os ids de credor e devedor são ids de participante da viagem.
+ *
+ * Status: PENDENTE → AGUARDANDO_CONFIRMACAO (devedor informou que pagou) → PAGA (credor confirmou).
+ * O credor também pode voltar uma cobrança para PENDENTE quando não recebeu o valor.
+ */
+@Serializable
+data class CobrancaDto(
+    val id: String,
+    val tripId: String,
+    val despesaId: String,
+    val activityId: String? = null,
+    val descricao: String,
+    val credorId: String,
+    val devedorId: String,
+    val valor: Double,
+    val criadaEm: Long,
+    val status: String = "PENDENTE",
+)

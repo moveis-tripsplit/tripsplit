@@ -28,7 +28,10 @@ fun main() {
     }.start(wait = true)
 }
 
-fun Application.module(store: TripStore = TripStore.withSampleData()) {
+fun Application.module(
+    store: TripStore = TripStore.withSampleData(),
+    cobrancaStore: CobrancaStore = CobrancaStore(store),
+) {
     install(CallLogging)
     install(ContentNegotiation) {
         json(
@@ -45,5 +48,6 @@ fun Application.module(store: TripStore = TripStore.withSampleData()) {
     }
     routing {
         tripRoutes(store)
+        cobrancaRoutes(cobrancaStore)
     }
 }
