@@ -1,39 +1,35 @@
 package com.imd.tripsplit.presentation.trip.expenses
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Participant
+import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeDespesasViewModel
 
 @Composable
 fun TelaDeDespesasScreen(
-    nomeViagem: String,
-    despesas: List<Despesa>,
-    participantes: List<Participant>,
-    totalViagem: Double,
-    meuSaldo: Double,
+    viewModel: TelaDeDespesasViewModel,
     onVoltar: () -> Unit,
-    onAdicionarDespesa: () -> Unit,
-    onEditarDespesa: (Despesa) -> Unit,
-    onExcluirDespesa: (Despesa) -> Unit,
-    tripId: String,
-    onSalvarDespesa: (Despesa) -> Unit,
     onVerAcertos: (Despesa) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAdicionarDespesa: () -> Unit = {},
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
     TelaDeDespesasContent(
-        nomeViagem = nomeViagem,
-        despesas = despesas,
-        participantes = participantes,
-        totalViagem = totalViagem,
-        meuSaldo = meuSaldo,
+        nomeViagem = state.nomeViagem,
+        despesas = state.despesas,
+        participantes = state.participantes,
+        totalViagem = state.totalViagem,
+        meuSaldo = state.meuSaldo,
         onVoltar = onVoltar,
         onAdicionarDespesa = onAdicionarDespesa,
-        onEditarDespesa = onEditarDespesa,
-        onExcluirDespesa = onExcluirDespesa,
+        onEditarDespesa = viewModel::editarDespesa,
+        onExcluirDespesa = viewModel::excluirDespesa,
         onVerAcertos = onVerAcertos,
-        tripId = tripId,
-        onSalvarDespesa = onSalvarDespesa,
+        tripId = state.tripId,
+        onSalvarDespesa = viewModel::salvarDespesa,
         modifier = modifier
     )
 }
