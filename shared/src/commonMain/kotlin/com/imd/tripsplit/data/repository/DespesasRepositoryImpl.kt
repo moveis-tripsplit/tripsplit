@@ -7,11 +7,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class DespesasRepositoryImpl : DespesasRepository {
-    override fun observarDespesas(tripId: String): Flow<List<Despesa>> =
-        LocalDataManager.observarDespesas(tripId)
+    override fun observarDespesas(tripId: String): Flow<List<Despesa>> = LocalDataManager.observarDespesas(tripId)
 
-    override suspend fun temDespesas(tripId: String): Boolean =
-        LocalDataManager.despesas.value.any { it.tripId == tripId }
+    override suspend fun temDespesas(tripId: String): Boolean = LocalDataManager.despesas.value.any { it.tripId == tripId }
 
     override fun observarTotaisPorViagem(): Flow<Map<String, Double>> =
         LocalDataManager.despesas.map { despesas ->
@@ -21,8 +19,7 @@ class DespesasRepositoryImpl : DespesasRepository {
                 }
         }
 
-    override suspend fun buscarPorId(id: String): Despesa? =
-        LocalDataManager.buscarDespesaPorId(id)
+    override suspend fun buscarPorId(id: String): Despesa? = LocalDataManager.buscarDespesaPorId(id)
 
     override suspend fun adicionar(despesa: Despesa) {
         LocalDataManager.adicionarDespesa(despesa)

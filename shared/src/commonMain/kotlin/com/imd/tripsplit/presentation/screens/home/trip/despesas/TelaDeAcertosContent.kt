@@ -39,14 +39,16 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.imd.tripsplit.domain.cobranca.CalculoDeAcertos
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.PagamentoDespesa
 import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.StatusCobranca
+import com.imd.tripsplit.presentation.cobranca.textoDoImpedimento
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
-import com.imd.tripsplit.presentation.theme.SurfaceDark
 import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -66,7 +68,12 @@ fun TelaDeAcertosContent(
     participantes: List<Participant>,
     onAtualizarDespesa: (Despesa) -> Unit,
     snackbarHostState: SnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    souResponsavel: Boolean = false,
+    cobrancas: Map<String, EstadoDaCobranca> = emptyMap(),
+    onCobrar: (devedorId: String) -> Unit = {},
+    onConfirmarRecebimento: (devedorId: String) -> Unit = {},
+    onRecusarPagamento: (devedorId: String) -> Unit = {},
 ) {
     val cores = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
@@ -97,58 +104,19 @@ fun TelaDeAcertosContent(
                 participantes.find { it.id == id }
             }
 
-    val valoresSimples =
-        remember(
-            despesa.id,
-            despesa.valorTotal,
-            despesa.participantesIds
-        ) {
-            dividirEmCentavos(
-                total = (despesa.valorTotal * 100).roundToLong(),
-                participantesIds = despesa.participantesIds
-            )
-        }
-
+    // Os valores vêm do domínio, o mesmo cálculo usado pelas regras de cobrança (CU06).
     val valorDoPagadorCentavos =
         despesa.pagadorId
-            .takeIf { id ->
-                despesa.participantesIds.contains(id)
-            }
-            ?.let { id ->
-                if (despesa.valoresPorParticipante.isNotEmpty()) {
-                    (despesa.valoresPorParticipante[id] ?: 0.0)
-                        .times(100)
-                        .roundToLong()
-                } else {
-                    valoresSimples[id] ?: 0L
-                }
-            }
+            .takeIf { id -> despesa.participantesIds.contains(id) }
+            ?.let { id -> CalculoDeAcertos.devidoCentavos(despesa, id) }
 
     val resumos =
         participantesDaDivisao.map { participante ->
-            val devido =
-                if (despesa.valoresPorParticipante.isNotEmpty()) {
-                    (despesa.valoresPorParticipante[participante.id] ?: 0.0)
-                        .times(100)
-                        .roundToLong()
-                } else {
-                    valoresSimples[participante.id] ?: 0L
-                }
-
-            val pago =
-                despesa.pagamentos
-                    .filter {
-                        it.participanteId == participante.id
-                    }
-                    .sumOf {
-                        (it.valor * 100).roundToLong()
-                    }
-
             ResumoParticipante(
                 participante = participante,
-                devidoCentavos = devido,
-                pagoCentavos = pago,
-                restanteCentavos = (devido - pago).coerceAtLeast(0L)
+                devidoCentavos = CalculoDeAcertos.devidoCentavos(despesa, participante.id),
+                pagoCentavos = CalculoDeAcertos.pagoCentavos(despesa, participante.id),
+                restanteCentavos = CalculoDeAcertos.pendenteCentavos(despesa, participante.id),
             )
         }
 
@@ -433,7 +401,8 @@ fun TelaDeAcertosContent(
                                         contentColor = cores.onPrimary
                                     )
                             ) {
-                                Text("Pagamento parcial", color = Color.White, fontWeight = FontWeight.Bold)                            }
+                                Text("Pagamento parcial", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
 
                             Button(
                                 onClick = {
@@ -450,8 +419,27 @@ fun TelaDeAcertosContent(
                                         contentColor = cores.onSecondary
                                     )
                             ) {
-                                Text("Marcar como pago", color = Color.White, fontWeight = FontWeight.Bold)                            }
+                                Text("Marcar como pago", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
                         }
+                    }
+
+                    cobrancas[resumo.participante.id]?.let { estado ->
+                        SecaoDeCobranca(
+                            participante = resumo.participante,
+                            estado = estado,
+                            restanteCentavos = resumo.restanteCentavos,
+                            souResponsavel = souResponsavel,
+                            onCobrar = { onCobrar(resumo.participante.id) },
+                            onCopiarMensagem = {
+                                clipboard.setText(AnnotatedString(estado.textoParaCompartilhar))
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Mensagem de cobrança copiada. Cole no WhatsApp ou SMS.")
+                                }
+                            },
+                            onConfirmarRecebimento = { onConfirmarRecebimento(resumo.participante.id) },
+                            onRecusarPagamento = { onRecusarPagamento(resumo.participante.id) },
+                        )
                     }
 
                     val pagamentosDesteParticipante =
@@ -584,7 +572,8 @@ fun TelaDeAcertosContent(
                             contentColor = cores.onPrimary
                         )
                 ) {
-                    Text("Registrar", color = Color.White, fontWeight = FontWeight.Bold)                }
+                    Text("Registrar", color = Color.White, fontWeight = FontWeight.Bold)
+                }
             },
             dismissButton = {
                 TextButton(
@@ -598,7 +587,8 @@ fun TelaDeAcertosContent(
                             contentColor = cores.onError
                         )
                 ) {
-                    Text("Cancelar", color = Color.White, fontWeight = FontWeight.Bold)                }
+                    Text("Cancelar", color = Color.White, fontWeight = FontWeight.Bold)
+                }
             }
         )
     }
@@ -675,6 +665,120 @@ fun TelaDeAcertosContent(
     }
 }
 
+/**
+ * Cobrança do participante (CU06): o responsável cobra, copia a mensagem para quem não tem conta
+ * e confirma (ou não) o pagamento que a pessoa informou.
+ */
+@Composable
+private fun SecaoDeCobranca(
+    participante: Participant,
+    estado: EstadoDaCobranca,
+    restanteCentavos: Long,
+    souResponsavel: Boolean,
+    onCobrar: () -> Unit,
+    onCopiarMensagem: () -> Unit,
+    onConfirmarRecebimento: () -> Unit,
+    onRecusarPagamento: () -> Unit,
+) {
+    val cores = MaterialTheme.colorScheme
+    val cobranca = estado.cobranca
+    val aguardando = cobranca?.status == StatusCobranca.AGUARDANDO_CONFIRMACAO
+
+    if (aguardando) {
+        Text(
+            text = "${participante.name} informou que pagou ${formatarMoeda(cobranca.valor)}.",
+            color = cores.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            style = TripSplitTypography.bodyMedium,
+        )
+
+        if (souResponsavel) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SpacingSM),
+            ) {
+                OutlinedButton(
+                    onClick = onRecusarPagamento,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, cores.error),
+                ) {
+                    Text("Não recebi", color = cores.error)
+                }
+
+                Button(
+                    onClick = onConfirmarRecebimento,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = cores.secondary,
+                            contentColor = cores.onSecondary,
+                        ),
+                ) {
+                    Text("Confirmar recebimento")
+                }
+            }
+        }
+        return
+    }
+
+    if (!souResponsavel || restanteCentavos <= 0L) return
+
+    val impedimento = estado.impedimento
+    if (impedimento != null) {
+        Text(
+            text = textoDoImpedimento(impedimento, estado.agora),
+            color = cores.onSurfaceVariant,
+            style = TripSplitTypography.bodySmall,
+        )
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SpacingSM),
+    ) {
+        if (participante.hasAccount) {
+            Button(
+                onClick = onCobrar,
+                enabled = impedimento == null,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = cores.error,
+                        contentColor = cores.onError,
+                    ),
+            ) {
+                Text(if (cobranca?.status?.ativa == true) "Cobrar de novo" else "Cobrar")
+            }
+        }
+
+        OutlinedButton(
+            onClick = {
+                if (!participante.hasAccount && impedimento == null) onCobrar()
+                onCopiarMensagem()
+            },
+            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, cores.primary),
+        ) {
+            Text(
+                text = if (participante.hasAccount) "Copiar mensagem" else "Cobrar por mensagem",
+                color = cores.primary,
+            )
+        }
+    }
+
+    if (!participante.hasAccount) {
+        Text(
+            text = "${participante.name} não tem conta no TripSplit. Envie a mensagem copiada por WhatsApp ou SMS.",
+            color = cores.onSurfaceVariant,
+            style = TripSplitTypography.bodySmall,
+        )
+    }
+}
+
 @Composable
 private fun LinhaResumo(
     titulo: String,
@@ -698,21 +802,6 @@ private fun LinhaResumo(
             style = TripSplitTypography.bodyMedium
         )
     }
-}
-
-private fun dividirEmCentavos(
-    total: Long,
-    participantesIds: List<String>
-): Map<String, Long> {
-    if (participantesIds.isEmpty()) return emptyMap()
-
-    val quantidade = participantesIds.size
-    val valorBase = total / quantidade
-    val sobra = total % quantidade
-
-    return participantesIds.mapIndexed { index, id ->
-        id to (valorBase + if (index < sobra) 1 else 0)
-    }.toMap()
 }
 
 private fun formatarCentavos(centavos: Long): String {

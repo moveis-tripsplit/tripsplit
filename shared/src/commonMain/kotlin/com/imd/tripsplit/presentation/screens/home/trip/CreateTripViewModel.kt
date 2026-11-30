@@ -2,12 +2,15 @@ package com.imd.tripsplit.presentation.screens.home.trip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.imd.tripsplit.domain.cobranca.RegrasDeCobranca
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.StatusCobranca
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripActivity
 import com.imd.tripsplit.domain.model.TripStatus
 import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
@@ -15,6 +18,7 @@ import com.imd.tripsplit.domain.validation.activityDateError
 import com.imd.tripsplit.domain.validation.tripDateRange
 import com.imd.tripsplit.presentation.mapper.toParticipant
 import com.imd.tripsplit.presentation.mapper.toUiState
+import com.imd.tripsplit.presentation.state.mensagemAoSalvar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +32,7 @@ class CreateTripViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
     private val despesasRepository: DespesasRepository,
+    private val cobrancaRepository: CobrancaRepository,
     tripId: String? = null,
 ) : ViewModel() {
     private val editingTrip: Trip? = tripId?.let { tripRepository.getTrip(it) }
@@ -74,6 +79,35 @@ class CreateTripViewModel(
                         )
                     }
                 }
+        }
+
+        if (tripId != null) observarPendencias(tripId)
+    }
+
+    // ------------------------------------------------------------------
+    // Cobranças (CU06 - Cobrar dívida)
+    // ------------------------------------------------------------------
+
+    /** Ao entrar na viagem, busca as cobranças e mantém as pendências do usuário nesta viagem. */
+    private fun observarPendencias(tripId: String) {
+        viewModelScope.launch { cobrancaRepository.atualizar() }
+        viewModelScope.launch {
+            combine(tripRepository.trips, userRepository.currentUser, cobrancaRepository.cobrancas) { trips, user, cobrancas ->
+                RegrasDeCobranca
+                    .pendenciasDoUsuario(user, trips, cobrancas)
+                    .filter { it.cobranca.tripId == tripId }
+            }.collect { pendencias ->
+                _uiState.update { it.copy(minhasPendencias = pendencias) }
+            }
+        }
+    }
+
+    /** A pessoa cobrada informa que pagou; o responsável ainda precisa confirmar o recebimento. */
+    fun informarPagamento(cobrancaId: String) {
+        val cobranca = cobrancaRepository.cobrancas.value.find { it.id == cobrancaId } ?: return
+        if (cobranca.status != StatusCobranca.PENDENTE) return
+        viewModelScope.launch {
+            cobrancaRepository.salvar(cobranca.copy(status = StatusCobranca.AGUARDANDO_CONFIRMACAO))
         }
     }
 
@@ -372,13 +406,9 @@ class CreateTripViewModel(
                 if (result.isSuccess) {
                     _uiState.update { it.copy(completedTripId = savedTripId) }
                 } else {
-                    val detail = result.exceptionOrNull()?.message.orEmpty()
-                    _uiState.update {
-                        it.copy(
-                            activitySyncError =
-                                "A viagem foi salva neste aparelho. A sincronização do roteiro ficou pendente. $detail",
-                        )
-                    }
+                    // Os dados do formulário continuam na tela; o aviso depende do tipo de falha.
+                    val erro = result.exceptionOrNull() ?: IllegalStateException()
+                    _uiState.update { it.copy(activitySyncError = mensagemAoSalvar(erro)) }
                 }
             } finally {
                 _uiState.update { it.copy(isSavingTrip = false) }
@@ -523,15 +553,17 @@ class CreateTripViewModel(
     }
 
     private suspend fun validarExclusaoDaViagem(): Result<Trip> {
-        val tripId = _uiState.value.editingTripId
-            ?: return Result.failure(
-                IllegalStateException("Salve a viagem antes de tentar excluí-la."),
-            )
+        val tripId =
+            _uiState.value.editingTripId
+                ?: return Result.failure(
+                    IllegalStateException("Salve a viagem antes de tentar excluí-la."),
+                )
 
-        val viagem = tripRepository.getTrip(tripId)
-            ?: return Result.failure(
-                IllegalStateException("Viagem não encontrada."),
-            )
+        val viagem =
+            tripRepository.getTrip(tripId)
+                ?: return Result.failure(
+                    IllegalStateException("Viagem não encontrada."),
+                )
 
         val usuario = userRepository.currentUser.value
         if (usuario == null || !viagem.isUserOrganizer(usuario.id, usuario.email)) {
@@ -546,7 +578,7 @@ class CreateTripViewModel(
             return Result.failure(
                 IllegalStateException(
                     "Esta viagem tem despesas cadastradas. " +
-                            "Remova as despesas antes de excluir a viagem.",
+                        "Remova as despesas antes de excluir a viagem.",
                 ),
             )
         }

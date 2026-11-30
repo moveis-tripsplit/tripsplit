@@ -9,7 +9,7 @@
 [moveis-tripsplit/tripsplit](https://github.com/moveis-tripsplit/tripsplit)\
 **Quadro de tarefas:** [GitHub
 Projects](https://github.com/users/moveis-tripsplit/projects)\
-**Versão deste documento:** 1.0\
+**Versão deste documento:** 1.1\
 **Status:** Em desenvolvimento\
 **Última revisão:** Novembro de 2026
 
@@ -135,12 +135,13 @@ aplicação deve permitir que o usuário trabalhe com:
 O projeto utiliza Kotlin Multiplatform e Compose Multiplatform, com
 estrutura prevista para compartilhar código entre plataformas.
 
-  Plataforma             Módulo/ambiente   Situação
-  ---------------------- ----------------- ------------------------------------
-  Android                `androidApp`      Incluído no projeto
-  iOS                    `iosApp`          Incluído no projeto
-  Desktop JVM            `desktopApp`      Incluído na configuração conhecida
-  Código compartilhado   `shared`          Base comum da aplicação
+| Plataforma | Módulo | Situação |
+|---|---|---|
+| Android | `androidApp` | Compila no CI (`:androidApp:assembleDebug`) |
+| iOS | `iosApp` | Alvos `iosArm64` e `iosSimulatorArm64` no `shared`; compila só em macOS com Xcode |
+| Desktop JVM | `desktopApp` | Executa com `:desktopApp:run` |
+| Código compartilhado | `shared` | Telas, ViewModels, domínio e dados |
+| Backend | `server` | API REST em Kotlin + Ktor, com dados em memória |
 
 **TO DO ---** Confirmar quais plataformas fazem parte da entrega
 acadêmica obrigatória e quais são mantidas como plataformas adicionais
@@ -153,9 +154,17 @@ sincronização remota, autenticação em servidor e processamento
 financeiro real só devem ser considerados disponíveis quando houver
 implementação e configuração correspondentes.
 
-**TO DO ---** Documentar a estratégia definitiva de persistência dos
-dados, sincronização entre dispositivos e serviços externos utilizados
-pelo projeto.
+Situação atual (detalhes na seção 9.4):
+
+-   Os dados ficam num arquivo JSON no aparelho e as viagens,
+    participantes, atividades e cobranças são enviados ao backend do
+    módulo `server`.
+-   O backend guarda tudo em memória: os dados voltam aos exemplos
+    iniciais quando o servidor reinicia.
+-   Login e cadastro são locais, no próprio aparelho. Não há autenticação
+    no servidor.
+-   Não há processamento financeiro real: o Pix é apenas exibido para o
+    participante copiar.
 
 ------------------------------------------------------------------------
 
@@ -193,9 +202,26 @@ pelo projeto.
 cálculos e dos registros da viagem. Isso não significa que ele tenha
 acesso próprio ao aplicativo.
 
-**TO DO ---** Formalizar as permissões de cada papel, especialmente
-quais ações podem ser realizadas apenas pelo organizador e quais ficam
-disponíveis a todos os participantes com conta.
+**Permissões implementadas** (`TripParticipantValidator`,
+`LocalDataManager.updateTrip` e `RegrasDeCobranca`):
+
+| Ação | Quem pode |
+|---|---|
+| Editar título, descrição, datas e roteiro da viagem | Só o criador |
+| Adicionar participantes | Só o criador |
+| Definir alguém como organizador | Só o criador |
+| Editar e excluir participantes | Organizadores |
+| Registrar, editar e excluir despesas | Qualquer pessoa com acesso à viagem (sem restrição no código) |
+| Registrar pagamentos na tela de acertos | Qualquer pessoa com acesso à viagem (sem restrição no código) |
+| Cobrar uma pendência (CU06) | Só quem pagou a despesa |
+| Confirmar o recebimento de uma cobrança | Só quem pagou a despesa |
+
+Regras adicionais: o criador é sempre organizador e não pode ser
+excluído nem ter o papel alterado, e toda viagem precisa de pelo menos
+um organizador.
+
+**TO DO ---** A equipe precisa decidir se despesas e pagamentos também
+devem ficar restritos a algum papel.
 
 ------------------------------------------------------------------------
 
@@ -215,8 +241,12 @@ Funcionalidades previstas:
 -   Gerenciar os participantes associados.
 -   Consultar o resumo financeiro da viagem.
 
-**TO DO ---** Confirmar os campos definitivos de uma viagem, como nome,
-destino, data de início, data de término e descrição.
+**Campos atuais do formulário:** título, descrição, data de início e
+data de término (formato `DD/MM/AAAA`), além do roteiro de atividades e
+dos participantes. O modelo `Trip` também tem `destination`, mas o
+formulário ainda não tem esse campo: hoje o destino recebe o próprio
+título. Toda viagem nova começa com o status `UPCOMING`. Viagens com o
+status `FINISHED` abrem um resumo em vez da tela de edição.
 
 ### 4.2 Gerenciamento de participantes
 
@@ -232,8 +262,17 @@ Funcionalidades previstas:
 -   Incluir participantes na divisão de uma despesa.
 -   Consultar os valores atribuídos a cada pessoa.
 
-**TO DO ---** Definir regras para edição, remoção e transferência de
-responsabilidade de participantes após o registro de despesas.
+**Regras implementadas:**
+
+-   Participante sem conta precisa de nome com pelo menos 2 caracteres.
+    Participante com conta precisa de um e-mail válido, usado para
+    vincular a conta.
+-   Um organizador só pode ser rebaixado ou excluído se houver outro
+    organizador na viagem.
+-   O validador recusa a exclusão de quem tem despesas ou débitos em
+    aberto, mas a tela da viagem ainda não informa essa situação a ele.
+    Na prática, a regra não é aplicada hoje.
+-   Ao excluir um participante, ele também sai das atividades do roteiro.
 
 ### 4.3 Gerenciamento de despesas
 
@@ -249,8 +288,12 @@ Funcionalidades previstas:
 -   Atualizar ou excluir uma despesa, respeitando as regras que forem
     definidas.
 
-**TO DO ---** Confirmar os campos obrigatórios e opcionais de uma
-despesa, incluindo categoria, data, observação e comprovante.
+**Campos atuais** (modelo `Despesa`): descrição, valor total, pagador,
+participantes da divisão, valor de cada participante e pagamentos já
+recebidos. Opcionalmente, a despesa aponta para uma atividade do roteiro
+(`activityId`). Não há categoria, observação nem comprovante, e o campo
+`data` ainda é salvo vazio pelo formulário. Editar e excluir ficam no
+card da despesa; a exclusão pede confirmação.
 
 ### 4.4 Divisão automática
 
@@ -261,8 +304,15 @@ No caso de uma divisão igualitária, o valor é distribuído entre os
 participantes selecionados. O sistema deve considerar valores monetários
 e arredondamento para centavos.
 
-**TO DO ---** O sistema deve em tese permitir divisão por valores personalizados,
-pesos ou percentuais.
+**Modos de divisão implementados:**
+
+-   **Simples:** o valor é dividido igualmente entre os participantes
+    selecionados (algoritmo na seção 6.2).
+-   **Personalizada:** cada participante recebe um valor informado à mão.
+    A soma não pode passar do total. Se ficar abaixo, o restante fica sem
+    ser atribuído a ninguém.
+
+Divisão por pesos ou percentuais não está implementada.
 
 ### 4.5 Acompanhamento de pagamentos
 
@@ -279,8 +329,14 @@ Informações previstas:
 -   Resumo de quem deve receber e quem deve pagar, conforme a regra de
     acerto definida.
 
-**TO DO ---** Definir como será registrada a confirmação de um pagamento
-entre participantes e quem terá permissão para alterar seu status.
+**Como o pagamento é registrado hoje:**
+
+-   Na tela de acertos de cada despesa, é possível registrar um pagamento
+    parcial, marcar o restante como pago ou desfazer um pagamento.
+-   Pelo fluxo de cobrança (CU06), a pessoa cobrada informa que pagou e
+    só quem pagou a despesa confirma o recebimento. A confirmação lança o
+    pagamento nos acertos.
+-   A tela de acertos não restringe quem registra pagamentos (seção 3.2).
 
 
 ### 4.6 Pix e cobranças
@@ -289,7 +345,20 @@ O TripSplit permite que os participantes realizem o acerto dos valores devidos p
 
 A funcionalidade prevê a disponibilização dos dados necessários para que um participante possa efetuar o pagamento ao responsável pela cobrança.
 
-**TO DO ---** Detalhar como os dados Pix serão cadastrados, exibidos e compartilhados entre os participantes, bem como a forma de registrar no sistema que um pagamento foi realizado.
+**Como funciona hoje:**
+
+-   **Cadastro:** a chave Pix (ou outro contato) é informada no campo
+    `contactOrPix` ao adicionar ou editar um participante.
+-   **Exibição:** a tela de acertos mostra o Pix de quem pagou a despesa,
+    com botão para copiar. O cartão de pendência dentro da viagem (CU06)
+    também mostra o Pix do responsável.
+-   **Compartilhamento:** para participantes sem conta, o responsável
+    copia uma mensagem pronta com o valor e o Pix e envia por WhatsApp ou
+    SMS.
+-   **Registro do pagamento:** pelo fluxo descrito em 4.5 e no CU06
+    (seção 12.4).
+-   **Limites:** não há QR Code, Pix Copia e Cola nem integração com
+    bancos. O aplicativo não confirma pagamentos automaticamente.
 
 ------------------------------------------------------------------------
 
@@ -404,7 +473,12 @@ As regras abaixo descrevem o comportamento esperado do domínio. Devem ser confi
 | RN08 | A soma das parcelas atribuídas aos participantes deve corresponder ao valor total da despesa, respeitando o arredondamento monetário. |
 | RN09 | O status de pagamento deve permitir distinguir valores pagos e pendentes. |
 | RN10 | O resumo financeiro deve considerar as despesas registradas e os pagamentos confirmados conforme as regras do sistema. |
-  -----------------------------------------------------------------------
+| RN11 | Só quem pagou a despesa pode cobrar os participantes da divisão (CU06). |
+| RN12 | A mesma pessoa só pode ser cobrada de novo pela mesma despesa depois de 24 horas (CU06). |
+
+**Observação sobre a RN08:** na divisão personalizada, a soma pode ficar
+abaixo do total, e o restante fica sem ser atribuído (seção 4.4). Nesse
+modo, a RN08 não é garantida hoje.
 
 ### 6.1 Exemplo de divisão igualitária
 
@@ -425,18 +499,33 @@ Divisões monetárias podem gerar frações de centavo. O sistema deverá
 distribuir eventuais centavos residuais de forma determinística para que
 a soma das parcelas seja exatamente igual ao valor original.
 
-**TO DO ---** Documentar o algoritmo de distribuição dos centavos
-residuais e criar testes para valores que não sejam divisíveis
-igualmente.
+**Algoritmo implementado** (`CalculoDeAcertos.divisaoIgual` e a
+divisão simples do formulário de despesa):
+
+1.  O total é convertido para centavos (número inteiro).
+2.  Cada participante recebe `total ÷ quantidade` centavos (divisão
+    inteira).
+3.  Os centavos que sobram (`total mod quantidade`) vão, um para cada,
+    aos primeiros participantes da lista de seleção.
+
+Exemplo: R\$ 100,00 entre três pessoas resulta em R\$ 33,34, R\$ 33,33 e
+R\$ 33,33. O teste `divisaoIgualDistribuiOsCentavosQueSobram`
+(`CobrarDividaTest`) cobre esse caso.
 
 ### 6.3 Acerto entre participantes
 
 O objetivo do resumo financeiro é apresentar a situação de cada pessoa e
 facilitar a identificação dos acertos necessários.
 
-**TO DO ---** Formalizar o algoritmo de consolidação de saldos: como
-considerar quem pagou cada despesa, a participação individual e os
-pagamentos já realizados entre integrantes.
+**Cálculo implementado (por despesa):** para cada participante da
+divisão, exceto quem pagou, o valor pendente é a parte dele menos o que
+ele já devolveu ao pagador (`CalculoDeAcertos.pendenteCentavos`). Esse
+valor nunca fica negativo.
+
+**TO DO ---** Ainda não há consolidação entre despesas, ou seja,
+compensar o que A deve a B com o que B deve a A. O saldo exibido no card
+da viagem (`myBalance`) vem do backend, ou fica zerado nas viagens
+criadas no aparelho, e não é calculado a partir das despesas.
 
 ------------------------------------------------------------------------
 
@@ -472,6 +561,19 @@ pagamentos já realizados entre integrantes.
                                                   plataformas.
   -----------------------------------------------------------------------
 
+Bibliotecas usadas no código:
+
+| Área | Biblioteca | Utilização |
+|---|---|---|
+| Navegação | Navigation Compose | Rotas tipadas com Kotlin Serialization |
+| Estado de tela | Lifecycle ViewModel | ViewModels compartilhados |
+| Injeção de dependência | Koin | Repositórios e ViewModels (`di/AppModule.kt`) |
+| HTTP (app) | Ktor Client | Comunicação com o backend |
+| Backend | Ktor Server (Netty) | API REST do módulo `server` |
+| Serialização | kotlinx.serialization | JSON da API e do arquivo local |
+| Datas | kotlinx-datetime | Validação de datas da viagem e das atividades |
+| Qualidade | ktlint e detekt | Estilo e análise estática, verificados no CI |
+
 ### 7.2 Arquitetura da aplicação
 
 O projeto utiliza uma organização multiplataforma. O código comum fica
@@ -502,6 +604,13 @@ Visão conceitual:
                     │ Domain          │
                     │ Data            │
                     │ Repositories    │
+                    └────────┬────────┘
+                             │ HTTP (Ktor Client)
+                    ┌────────▼────────┐
+                    │      server     │
+                    │  Ktor (REST)    │
+                    │  dados em       │
+                    │  memória        │
                     └─────────────────┘
 ```
 
@@ -536,30 +645,50 @@ A organização do código deve evitar que regras financeiras sejam
 implementadas diretamente nos componentes de interface. Cálculos de
 divisão e consolidação de saldos devem ser isoláveis e testáveis.
 
-**TO DO ---** Registrar formalmente o padrão arquitetural adotado (por
-exemplo, MVVM com Repository), os limites de cada camada e a estratégia
-de injeção de dependência, caso utilizada.
+**Padrão adotado: MVVM com Repository e injeção de dependência pelo
+Koin.**
+
+-   **Camadas:** `domain` (modelos, regras e contratos de repositório),
+    `data` (implementações, cliente HTTP e armazenamento local) e
+    `presentation` (telas Compose, ViewModels e estados).
+-   **Direção das dependências:** o domínio não depende de frameworks
+    (Compose, Ktor, Koin) nem das outras camadas. A apresentação não
+    conhece a camada de dados. O teste `ArchitectureTest` confere essas
+    regras a cada execução.
+-   **Estado de tela:** cada ViewModel expõe um `StateFlow` imutável. As
+    listas usam a classe selada `UiState` (`Carregando`, `Vazio`,
+    `Sucesso`, `Erro`).
+-   **Falhas de rede:** a camada de dados traduz as exceções do Ktor para
+    `FalhaDeRede` (`SemConexao`, `RespostaInvalida`), e a apresentação
+    escolhe uma mensagem para cada caso.
+-   **Offline primeiro:** as alterações são salvas no aparelho antes de ir
+    ao backend. Quando o envio falha, os dados locais continuam valendo.
+-   **Injeção de dependência:** `dataModule` e `presentationModule`, em
+    `di/AppModule.kt`, iniciados uma única vez por `initKoin()`.
 
 ### 7.5 Versões das ferramentas
 
-As versões de ferramentas e bibliotecas devem ser registradas a partir
-dos arquivos reais do projeto, principalmente
-`gradle/libs.versions.toml` e arquivos Gradle.
+Valores conferidos em `gradle/libs.versions.toml`,
+`gradle/wrapper/gradle-wrapper.properties` e nos arquivos Gradle:
 
-**TO DO ---** Preencher a tabela com os valores conferidos no
-repositório:
-
-  Componente              Versão configurada
-  ----------------------- --------------------
-  Android Studio          TO DO
-  Kotlin                  TO DO
-  Kotlin Multiplatform    TO DO
-  Compose Multiplatform   TO DO
-  Android Gradle Plugin   TO DO
-  Gradle                  TO DO
-  Material 3              TO DO
-  Kotlin Coroutines       TO DO
-  Lifecycle               TO DO
+| Componente | Versão configurada |
+|---|---|
+| Kotlin / Kotlin Multiplatform | 2.4.10 |
+| Compose Multiplatform | 1.11.1 |
+| Material 3 (Compose) | 1.11.0-alpha07 |
+| Android Gradle Plugin | 9.1.1 |
+| Gradle (wrapper) | 9.3.1 |
+| Kotlin Coroutines | 1.11.0 |
+| Lifecycle | 2.11.0 |
+| Navigation Compose | 2.10.0-beta01 |
+| Ktor (cliente e servidor) | 3.1.1 |
+| Koin | 4.2.2 |
+| kotlinx.serialization | 1.11.0 |
+| kotlinx-datetime | 0.7.1 |
+| Android SDK | compileSdk 37 · targetSdk 37 · minSdk 24 |
+| Alvo de bytecode JVM | 11 |
+| ktlint (plugin Gradle) / detekt | 12.1.1 / 1.23.6 |
+| Android Studio | Não é fixado pelo repositório |
 
 ------------------------------------------------------------------------
 
@@ -571,29 +700,34 @@ A estrutura conhecida do projeto utiliza módulos de aplicação por
 plataforma e um módulo compartilhado.
 
 ``` text
-TripSplit/
-├── androidApp/
-├── iosApp/
-├── desktopApp/
-├── shared/
+tripsplit/
+├── .github/workflows/ci-verde.yaml   # CI: ktlint, detekt e build Android
+├── androidApp/                       # Ponto de entrada Android
+├── desktopApp/                       # Ponto de entrada Desktop JVM
+├── iosApp/                           # Projeto Xcode (ponto de entrada iOS)
+├── server/                           # Backend Kotlin + Ktor
+│   └── src/
+│       ├── main/kotlin/com/imd/tripsplit/server/
+│       └── test/kotlin/com/imd/tripsplit/server/
+├── shared/                           # Código multiplataforma
 │   └── src/
 │       ├── commonMain/
 │       ├── commonTest/
 │       ├── androidMain/
 │       ├── androidHostTest/
 │       ├── iosMain/
+│       ├── iosTest/
 │       ├── jvmMain/
 │       └── jvmTest/
+├── config/detekt/detekt.yml
+├── docs/                             # Design System, proposta, telas
 ├── gradle/
-│   └── libs.versions.toml
+│   ├── libs.versions.toml
+│   └── wrapper/
 ├── build.gradle.kts
 ├── settings.gradle.kts
 └── gradle.properties
 ```
-
-> A árvore acima é uma representação de referência. A estrutura exata
-> deve ser mantida sincronizada com o repositório, pois módulos e source
-> sets podem mudar durante a evolução do projeto.
 
 ### 8.2 Pacote principal
 
@@ -609,18 +743,38 @@ A organização interna deve refletir as funcionalidades e
 responsabilidades do aplicativo, evitando que todas as telas e regras
 fiquem concentradas em poucos arquivos.
 
-Áreas conhecidas ou previstas:
+Árvore de `shared/src/commonMain/kotlin/com/imd/tripsplit/`:
 
--   `ui`: componentes, telas e tema.
--   `home`: funcionalidades da área inicial.
--   `perfil`: área de perfil.
--   `navigation`: rotas e navegação.
--   `data`: repositórios e fontes de dados.
--   `domain`: modelos e regras do domínio.
+``` text
+com/imd/tripsplit/
+├── App.kt                      # Raiz Compose (tema + navegação)
+├── di/                         # Módulos do Koin
+├── domain/
+│   ├── model/                  # Trip, Participant, TripActivity, Despesa, Cobranca, User…
+│   ├── repository/             # Contratos dos repositórios
+│   ├── cobranca/               # Cálculo de acertos e regras de cobrança (CU06)
+│   ├── validation/             # Regras de participantes e de datas
+│   └── error/                  # FalhaDeRede
+├── data/
+│   ├── repository/             # Implementações dos repositórios
+│   ├── remote/                 # Clientes Ktor, DTOs e endereço do backend
+│   ├── local/                  # LocalDataManager (dados no aparelho)
+│   └── storage/                # Arquivo JSON por plataforma (expect/actual)
+└── presentation/
+    ├── navigation/             # Rotas e NavHost
+    ├── state/                  # UiState e mensagens de falha
+    ├── theme/                  # Cores, tipografia, espaçamentos, formas
+    ├── components/             # Componentes reutilizáveis
+    ├── mapper/                 # Conversões entre domínio e estado de tela
+    ├── cobranca/               # Textos do CU06
+    └── screens/
+        ├── login/              # Login, cadastro e recuperação de senha
+        └── home/               # Home, perfil e viagem
+            └── trip/           # Criação/edição, participantes, despesas e acertos
+```
 
-**TO DO ---** Atualizar esta seção com a árvore real do módulo
-`shared/src/commonMain/kotlin/com/imd/tripsplit/`, incluindo todos os
-pacotes e telas existentes.
+Os arquivos `Greeting.kt`, `GreetingUtil.kt` e `Platform.kt` vieram do
+modelo inicial do projeto.
 
 ------------------------------------------------------------------------
 
@@ -655,19 +809,35 @@ Ela não substitui o modelo de persistência efetivamente implementado.
                           conta no aplicativo.    e-mail
   -----------------------------------------------------------------------
 
-Os atributos acima são conceituais. Os nomes, tipos e nulabilidade devem
-corresponder aos modelos Kotlin efetivamente definidos.
+**Modelos Kotlin implementados** (`domain/model`):
+
+| Modelo | Campos principais |
+|---|---|
+| `Trip` | `id`, `userId` (criador), `title`, `destination`, `description`, `status` (`ONGOING`, `UPCOMING`, `FINISHED`), `startDate`, `endDate`, `totalAmount`, `myBalance`, `participants`, `activities` |
+| `Participant` | `id`, `name`, `email?`, `hasAccount`, `userId?`, `role`, `isOrganizer`, `isCreator`, `contactOrPix?`, `avatarUrl?` |
+| `TripActivity` | `id`, `title`, `dateHour`, `location`, `estimatedCost?`, `participantIds`, `remoteId?` |
+| `Despesa` | `id`, `tripId`, `activityId?`, `descricao`, `valorTotal`, `pagadorId?`, `participantesIds`, `valoresPorParticipante`, `pagamentos`, `origem` (`MANUAL`, `ROTEIRO`), `data` |
+| `PagamentoDespesa` | `id`, `participanteId`, `valor` (quanto o participante devolveu ao pagador) |
+| `Cobranca` | `id`, `tripId`, `despesaId`, `activityId?`, `descricao`, `credorId`, `devedorId`, `valor`, `criadaEm`, `status` (`PENDENTE`, `AGUARDANDO_CONFIRMACAO`, `PAGA`, `CANCELADA`) |
+| `User` | `id`, `name`, `email`, `password`, `birthDate?` |
+
+Comparando com a tabela conceitual: a "divisão da despesa" é o mapa
+`valoresPorParticipante` dentro de `Despesa`, e o "pagamento/acerto" é
+`PagamentoDespesa`, sempre do participante para o pagador da despesa.
 
 ### 9.2 Relacionamentos conceituais
 
 ``` text
-USUÁRIO       1 ───── N VIAGEM (criação/participação, a confirmar)
+USUÁRIO       1 ───── N VIAGEM (como criador, por Trip.userId)
+USUÁRIO       1 ───── N PARTICIPANTE (vínculo opcional, por userId ou e-mail)
 VIAGEM        1 ───── N PARTICIPANTE
 VIAGEM        1 ───── N DESPESA
 DESPESA       1 ───── N DIVISÃO_DESPESA
 PARTICIPANTE  1 ───── N DIVISÃO_DESPESA
 PARTICIPANTE  1 ───── N DESPESA (como pagador)
-PARTICIPANTE  1 ───── N PAGAMENTO (como origem/destino)
+PARTICIPANTE  1 ───── N PAGAMENTO (como quem paga ao pagador da despesa)
+DESPESA       1 ───── N COBRANÇA (uma por participante cobrado)
+VIAGEM        1 ───── N ATIVIDADE (roteiro)
 ```
 
 ### 9.3 Participante com e sem conta
@@ -679,14 +849,46 @@ Um participante sem conta continua sendo uma pessoa considerada na
 divisão das despesas. A associação a uma conta deve ser opcional no
 modelo conceitual.
 
-**TO DO ---** Confirmar como o projeto representa essa diferença nos
-modelos Kotlin e como evita duplicidade de participantes.
+**Representação atual:** `Participant.hasAccount` indica se a pessoa tem
+conta. Com conta, o participante é vinculado ao usuário por `userId` ou,
+na falta dele, pelo e-mail. Ao adicionar alguém com conta, o app procura
+o usuário pelo e-mail e preenche o `userId`.
+
+**TO DO ---** Não há verificação contra participantes duplicados, como o
+mesmo e-mail duas vezes na mesma viagem.
 
 ### 9.4 Persistência
 
-**TO DO ---** Documentar a tecnologia de persistência realmente
-utilizada, as entidades implementadas, as relações, as migrações e a
-política de sincronização, se houver.
+**No aparelho:** um arquivo JSON, `tripsplit_db.json`, gravado pelo
+`LocalDataManager` por meio de `PlatformStorage` (expect/actual):
+
+| Plataforma | Local do arquivo |
+|---|---|
+| Android | Diretório interno do app (`filesDir`) |
+| Desktop | `~/.tripsplit/` |
+| iOS | Pasta Documents do app |
+
+| Dado | No aparelho | No backend |
+|---|---|---|
+| Usuários e sessão | Arquivo JSON | Não |
+| Viagens, participantes e roteiro | Arquivo JSON | Sim |
+| Cobranças (CU06) | Arquivo JSON | Sim |
+| Despesas e pagamentos | Só em memória (`DespesasRepositoryImpl`) | Não |
+
+**Sincronização:** ao abrir a Home, o app busca as viagens e as
+cobranças no backend. Os dados do servidor substituem os locais, exceto
+os que foram alterados no aparelho e ainda não foram enviados.
+
+**Migrações:** não há. O JSON é lido com `ignoreUnknownKeys` e valores
+padrão, então campos novos não quebram arquivos antigos.
+
+**Limitações conhecidas:**
+
+-   As despesas se perdem quando o app é fechado. O `LocalDataManager`
+    já tem funções para salvar despesas, mas o repositório não as usa.
+-   A senha do usuário fica em texto puro no arquivo local. Isso é
+    aceitável só como protótipo acadêmico.
+-   O backend guarda tudo em memória e não tem autenticação.
 
 ------------------------------------------------------------------------
 
@@ -697,98 +899,65 @@ política de sincronização, se houver.
 As telas devem apoiar o fluxo de organização da viagem, registro de
 gastos e acompanhamento dos acertos.
 
-  -------------------------------------------------------------------------------
-  Área                    Finalidade              Situação documental
-  ----------------------- ----------------------- -------------------------------
-  Login                   Acesso à conta do       Prevista no projeto
-                          usuário.                
-
-  Cadastro                Criação de uma conta.   Prevista no projeto
-
-  Recuperação de senha    Apoio ao acesso à       Prevista/implementação a
-                          conta.                  confirmar
-
-  Home                    Apresentar viagens e    Em desenvolvimento
-                          acesso às funções       
-                          principais.             
-
-  Viagens                 Criar, listar e         Parte central do produto
-                          consultar viagens.      
-
-  Detalhes da viagem      Reunir participantes,   Parte central do produto
-                          despesas e resumo       
-                          financeiro.             
-
-  Participantes           Gerenciar pessoas       Parte central do produto
-                          incluídas na viagem.    
-
-  Despesas                Registrar e consultar   Parte central do produto
-                          gastos.                 
-
-  Perfil                  Exibir informações do   Em
-                          usuário.                desenvolvimento/implementação a
-                                                  confirmar
-  -------------------------------------------------------------------------------
+| Área | Finalidade | Situação no código |
+|---|---|---|
+| Login | Acesso à conta | Implementada (conta local) |
+| Cadastro | Criação de conta | Implementada (conta local) |
+| Recuperação de senha | Apoio ao acesso | Tela existe, mas o link "Esqueceu a senha?" ainda não leva a nenhuma rota |
+| Home | Lista de viagens com filtros por status e aviso de pendências (CU06) | Implementada |
+| Nova viagem | Criar viagem, roteiro e participantes | Implementada |
+| Detalhes/edição da viagem | Dados, roteiro, participantes, resumo financeiro e pendências | Implementada |
+| Resumo da viagem | Diálogo exibido ao tocar numa viagem finalizada | Implementada |
+| Despesas | Registrar, editar e excluir gastos | Implementada |
+| Acertos da despesa | Pagamentos, Pix e cobranças | Implementada |
+| Perfil | Dados do usuário e logout | Implementada |
 
 ### 10.2 Navegação
 
 O projeto utiliza Navigation Compose/Kotlin Serialization conforme a
 estrutura de rotas adotada no desenvolvimento.
 
-Uma estrutura de rotas conhecida inclui:
+Rotas definidas em `presentation/navigation/Route.kt`:
 
--   `Login`
--   `Home`
--   `TripDetail(tripId)`
--   `NewTrip`
+| Rota | Tela |
+|---|---|
+| `Login` | Login (destino inicial) |
+| `Register` | Cadastro |
+| `Home` | Lista de viagens |
+| `Perfil` | Perfil e logout |
+| `NewTrip` | Criação de viagem |
+| `TripDetail(tripId)` | Detalhes e edição da viagem; deep link `tripsplit://trip` |
+| `TripExpenses(tripId)` | Despesas da viagem |
+| `DespesaAcertos(tripId, despesaId)` | Acertos e cobranças de uma despesa |
 
 A navegação deve transportar identificadores necessários, como `tripId`,
 evitando depender de objetos completos passados diretamente entre telas.
 
-**TO DO ---** Atualizar a lista com todas as rotas serializáveis atuais,
-incluindo cadastro, recuperação de senha, perfil e demais destinos
-existentes.
+**TO DO ---** Criar a rota da recuperação de senha. O componente
+`TripDetailsScreen` também existe, mas não está em nenhuma rota.
 
 ### 10.3 Fluxo principal
 
 ``` text
-Login
+Login ──> Cadastro
   |
   v
-Home
+Home (aviso de pendências)
   |
-  +----> Criar viagem
-  |         |
-  |         v
-  |     Informar dados
-  |         |
-  |         v
-  |     Adicionar participantes
+  +----> Nova viagem: dados, datas, roteiro e participantes
   |
   v
-Selecionar viagem
+Detalhes da viagem (cartão de valor a pagar, se houver)
   |
-  v
-Detalhes da viagem
+  +----> Participantes: adicionar, editar, excluir
   |
-  +----> Participantes
-  |
-  +----> Registrar despesa
-  |         |
-  |         v
-  |     Selecionar pagador
-  |         |
-  |         v
-  |     Selecionar participantes
-  |         |
-  |         v
-  |     Calcular divisão
-  |
-  v
-Resumo financeiro
-  |
-  v
-Acompanhar valores pagos e pendentes
+  +----> Gerenciar despesas
+            |
+            v
+        Despesas: registrar (pagador, participantes, divisão)
+            |
+            v
+        Acertos da despesa: pagamentos, Pix, cobrar e confirmar recebimento
 ```
 
 ### 10.4 Responsabilidade das telas
@@ -862,9 +1031,32 @@ e laranja, com cores de fundo claras e suporte a tema escuro.
 O projeto utiliza tokens de tema e espaçamento para evitar valores
 visuais repetidos diretamente nas telas.
 
-**TO DO ---** Completar a documentação com a escala tipográfica, pesos,
-tamanhos, espaçamentos, raios, elevações e especificações dos
-componentes definidos em `docs/designSystem.md`.
+Tokens definidos em `presentation/theme`:
+
+| Tipografia (`Type.kt`) | Tamanho | Peso |
+|---|---|---|
+| `displayLarge` | 32sp | Bold |
+| `headlineLarge` | 28sp | Bold |
+| `headlineMedium` | 24sp | Bold |
+| `headlineSmall` | 20sp | SemiBold |
+| `bodyLarge` | 18sp | Normal |
+| `bodyMedium` | 16sp | Normal |
+| `bodySmall` | 14sp | Normal |
+| `labelSmall` | 12sp | Medium |
+
+| Espaçamento (`Spacing.kt`) | XS | SM | MD | LG | XL | 2XL | 3XL | 4XL |
+|---|---|---|---|---|---|---|---|---|
+| Valor | 4dp | 8dp | 12dp | 16dp | 24dp | 32dp | 40dp | 48dp |
+
+| Raio (`Shapes.kt`) | Valor | Uso |
+|---|---|---|
+| `RadiusSM` | 8dp | Badges, tags, botões pequenos |
+| `RadiusMD` | 12dp | Campos de texto, botões padrão |
+| `RadiusLG` | 16dp | Cards pequenos e modais |
+| `RadiusXL` | 24dp | Cards de destaque, formulários |
+
+**TO DO ---** Documentar elevações e especificações de componentes,
+seguindo o `docs/designSystem.md`.
 
 ---
 
@@ -910,6 +1102,50 @@ Para manter consistência, cada caso de uso deve apresentar:
   Fluxos alternativos   Variações e situações de exceção.
   Pós-condições         Estado do sistema após a execução.
 
+### 12.4 CU06 --- Cobrar dívida
+
+| Campo | Conteúdo |
+|---|---|
+| Identificador | CU06 |
+| Nome | Cobrar dívida |
+| Ator principal | Responsável pela despesa (quem pagou a conta) |
+| Objetivo | Avisar quem participou da divisão e ainda deve que há um valor a pagar |
+| Pré-condições | A despesa tem um pagador e a pessoa cobrada faz parte da divisão com valor pendente |
+| Pós-condições | A cobrança fica registrada com o status `PENDENTE`, `AGUARDANDO_CONFIRMACAO` ou `PAGA` |
+
+**Fluxo principal**
+
+1.  Na tela de acertos da despesa, o responsável toca em **Cobrar**.
+2.  A cobrança é salva no aparelho e enviada ao backend.
+3.  Ao abrir o app, a pessoa cobrada vê na página inicial: *"Você tem
+    uma pendência de R\$ 50,00 com Ana na viagem Praia 2027, na atividade
+    Passeio de barco."* O card da viagem fica com borda vermelha e o selo
+    "Você deve R\$ 50,00".
+4.  Dentro da viagem, um cartão de borda vermelha mostra o valor, o Pix do
+    responsável e o botão **Já paguei**.
+5.  O responsável vê "*Bruno* informou que pagou" e toca em **Confirmar
+    recebimento**. O pagamento entra nos acertos e o aviso some.
+
+**Fluxos alternativos**
+
+-   **Participante sem conta:** **Cobrar por mensagem** registra a
+    cobrança e copia um texto com o valor e o Pix, para enviar por
+    WhatsApp ou SMS.
+-   **Não recebi:** a cobrança volta a ficar pendente para a pessoa.
+-   **Pagamento registrado direto nos acertos** ("Marcar como pago"): a
+    cobrança é quitada automaticamente.
+-   **Sem conexão:** a cobrança fica salva no aparelho e é reenviada na
+    próxima atualização.
+-   **Cobrar de novo:** a mesma pessoa só pode ser cobrada outra vez pela
+    mesma despesa depois de 24 horas.
+
+**Fora do escopo:** notificações push (RF26, P3). O aviso aparece quando a
+pessoa abre o aplicativo ou entra na viagem.
+
+**Limitação atual:** as despesas ainda ficam só na memória do aparelho
+(`DespesasRepositoryImpl`). As cobranças guardam o valor e a descrição no
+momento da cobrança, para a pessoa cobrada ver o aviso no próprio aparelho.
+
 ------------------------------------------------------------------------
 
 ## 13. Testes e qualidade
@@ -934,15 +1170,35 @@ relacionados às viagens.
 -   Navegação entre as telas.
 -   Comportamento em diferentes plataformas.
 
+**Testes existentes:**
+
+| Arquivo | O que cobre |
+|---|---|
+| `commonTest/UiStateTest` | Conversão para `UiState` e filtro de viagens por status |
+| `commonTest/AppModuleTest` | Montagem dos módulos Koin e criação de todos os ViewModels |
+| `commonTest/TripParticipantCrudTest` | Permissões de participantes (adicionar, editar, excluir, mudar papel) e de edição da viagem |
+| `commonTest/ActivityApiClientTest` | Cliente HTTP das atividades (MockEngine) |
+| `commonTest/TripRemoteRepositoryTest` | Busca e sincronização de viagens com o backend |
+| `commonTest/FalhaDeRedeViewModelTest` | Mensagens por tipo de falha de rede e dados mantidos na tela |
+| `commonTest/CobrarDividaTest` | Divisão em centavos, valor pendente e regras de cobrança (CU06) |
+| `commonTest/CobrarDividaViewModelTest` | Fluxo do CU06 nos ViewModels de acertos, Home e viagem |
+| `commonTest/CobrancaApiClientTest` | Cliente HTTP das cobranças (MockEngine) |
+| `jvmTest/ArchitectureTest` | Direção das dependências entre as camadas |
+| `server/.../TripRoutesTest` | Rotas de viagens, participantes e atividades |
+| `server/.../CobrancaRoutesTest` | Rotas e validações das cobranças |
+
 ### 13.3 Testes multiplataforma conhecidos
 
-Comandos registrados para executar testes por alvo:
+Comandos para executar os testes por alvo:
 
 ``` powershell
-.\gradlew.bat :shared:testAndroidHostTest
 .\gradlew.bat :shared:jvmTest
+.\gradlew.bat :server:test
+.\gradlew.bat :shared:testAndroidHostTest
 .\gradlew.bat :shared:iosSimulatorArm64Test
 ```
+
+O `testAndroidHostTest` exige o Android SDK instalado.
 
 A disponibilidade do alvo iOS depende do ambiente de compilação e das
 ferramentas Apple instaladas.
@@ -950,11 +1206,20 @@ ferramentas Apple instaladas.
 ### 13.4 Qualidade e integração contínua
 
 O repositório possui uma verificação obrigatória de CI identificada como
-`build-and-lint`.
+`build-and-lint`, definida em `.github/workflows/ci-verde.yaml`.
 
-**TO DO ---** Documentar o workflow completo, os eventos que o acionam,
-os jobs executados e os critérios exigidos para aprovação de Pull
-Requests.
+| Item | Configuração |
+|---|---|
+| Eventos | `push` e `pull_request` para a `main` |
+| Ambiente | `ubuntu-latest` com JDK 17 (Temurin) e cache do Gradle e do Kotlin/Native |
+| Concorrência | Uma nova execução cancela a anterior da mesma branch |
+| Passo 1 | `./gradlew ktlintCheck`: estilo de código (`.editorconfig`, máximo de 200 colunas) |
+| Passo 2 | `./gradlew detekt`: análise estática (`config/detekt/detekt.yml`, máximo de 120 colunas) |
+| Passo 3 | `./gradlew :androidApp:assembleDebug`: compilação do app Android |
+
+**Atenção:** o CI não executa os testes. Rode `:shared:jvmTest` e
+`:server:test` antes de abrir um Pull Request. Para corrigir o estilo
+automaticamente, use `./gradlew ktlintFormat`.
 
 ------------------------------------------------------------------------
 
@@ -989,6 +1254,44 @@ No Windows PowerShell:
 ```
 
 ### 14.4 Executar por plataforma
+
+**Backend (módulo `:server`)**
+
+O aplicativo busca as viagens no backend Kotlin + Ktor que fica no módulo
+`server/`. Suba o servidor antes de abrir o app:
+
+``` powershell
+.\gradlew.bat :server:run
+```
+
+O servidor escuta em `http://localhost:8080` (ou na porta definida na
+variável de ambiente `PORT`) e já começa com viagens de exemplo, mantidas em
+memória. Rotas principais:
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/v1/trips` | Lista as viagens |
+| GET | `/api/v1/trips/{tripId}` | Busca uma viagem |
+| PUT | `/api/v1/trips/{tripId}` | Cria ou atualiza uma viagem |
+| GET/POST | `/api/v1/trips/{tripId}/participants` | Lista ou adiciona participantes |
+| PUT/DELETE | `/api/v1/trips/{tripId}/participants/{id}` | Edita ou remove um participante |
+| GET/POST | `/api/v1/trips/{tripId}/activities` | Lista ou adiciona atividades |
+| PUT/DELETE | `/api/v1/trips/{tripId}/activities/{id}` | Edita ou remove uma atividade |
+| GET | `/api/v1/cobrancas[?tripId=]` | Lista as cobranças (CU06) |
+| PUT | `/api/v1/cobrancas/{id}` | Cria ou atualiza uma cobrança (CU06) |
+
+O endereço do backend é declarado por plataforma em
+`shared/src/*Main/kotlin/com/imd/tripsplit/data/remote/BackendConfig.*.kt`:
+
+| Plataforma | Endereço |
+|---|---|
+| Android (emulador) | `http://10.0.2.2:8080` (o computador que roda o emulador) |
+| Desktop | `http://localhost:8080`, ou o valor da variável `TRIPSPLIT_BACKEND_URL` |
+| iOS (simulador) | `http://localhost:8080` |
+
+Em um celular Android físico, troque o endereço em
+`BackendConfig.android.kt` pelo IP do computador na rede local e inclua esse
+IP em `androidApp/src/main/res/xml/network_security_config.xml`.
 
 Comandos registrados para as configurações do projeto:
 
@@ -1025,8 +1328,15 @@ plataforma.
     configuração Gradle.
 -   A compilação e execução local do iOS exigem macOS e Xcode.
 
-**TO DO ---** Registrar versões mínimas de JDK, Android Studio, SDK
-Android, Xcode e sistemas operacionais suportados.
+**Versões conhecidas:**
+
+-   **JDK:** o CI usa o 17. O código é compilado para bytecode JVM 11.
+-   **Android:** o app roda a partir do Android 7.0 (`minSdk 24`) e
+    compila com o SDK 37, que precisa estar instalado.
+-   **Sistemas operacionais:** Android e Desktop funcionam em Linux,
+    macOS e Windows. iOS exige macOS.
+
+**TO DO ---** Registrar as versões mínimas de Android Studio e Xcode.
 
 ------------------------------------------------------------------------
 
@@ -1039,7 +1349,7 @@ Android, Xcode e sistemas operacionais suportados.
   Thereza Angélica   Desenvolvimento do TripSplit.
   Beatriz Camilo     Desenvolvimento do TripSplit.
   Clara Macedo       Desenvolvimento do TripSplit.
-  Vladimir Vieira    Desenvolvimento do TripSplit.
+  Fernando Santos    Desenvolvimento do TripSplit.
 
 **TO DO ---** Atualizar a tabela com as responsabilidades atuais de cada
 integrante, módulos atribuídos e responsáveis por revisão.
@@ -1064,6 +1374,11 @@ Convenções de branches registradas para o projeto:
   `test/`       Testes                `test/expense-calculation`
   `chore/`      Manutenção            `chore/update-gradle`
 
+**Na prática:** as branches recentes seguem o formato
+`<tipo>-<número da issue>-<descrição>`, por exemplo
+`feat-59-organização-da-arquitetura-em-camadas` e
+`feat-7-cu06-cobrar-divida`.
+
 ### 15.4 Commits
 
 O projeto utiliza convenção inspirada em Conventional Commits:
@@ -1083,21 +1398,24 @@ O projeto utiliza convenção inspirada em Conventional Commits:
 Exemplos:
 
 ``` text
-feat: add trip registration screen
-fix: correct top safe area
-refactor: separate register form state
-test: cover expense split calculation
-docs: update project documentation
+feat(home): exibir carregamento, lista vazia, sucesso e erro na lista de viagens
+refactor(arch): separar domínio, dados e apresentação e injetar repositórios com Koin
+chore(deps): adicionar Koin 4.2.2 para injeção de dependências
+chore(test): verificar montagem dos módulos Koin e dependências entre camadas
 ```
+
+As mensagens recentes são escritas em português e usam escopo entre
+parênteses.
 
 ### 15.5 Pull Requests
 
 O fluxo de colaboração deve utilizar branches por tarefa e revisão antes
 da integração à branch principal.
 
-**TO DO ---** Registrar as regras atuais de proteção da branch
-principal, exigência de aprovação, checks obrigatórios e modelo de Pull
-Request.
+O check `build-and-lint` (seção 13.4) precisa passar.
+
+**TO DO ---** Registrar as regras de proteção da branch principal, a
+exigência de aprovação e o modelo de Pull Request.
 
 ------------------------------------------------------------------------
 
@@ -1107,19 +1425,26 @@ Request.
 
 -   [x] O projeto se chama TripSplit.
 -   [x] O objetivo é organizar e dividir despesas de viagens em grupo.
--   [x] O projeto utiliza Kotlin.
--   [x] O projeto utiliza Kotlin Multiplatform.
--   [x] A interface é desenvolvida com Compose Multiplatform.
--   [x] Existe um módulo compartilhado `shared`.
--   [x] Existem módulos de aplicação `androidApp`, `iosApp` e
-    `desktopApp` na configuração conhecida.
+-   [x] O projeto utiliza Kotlin, Kotlin Multiplatform e Compose
+    Multiplatform.
+-   [x] Existem os módulos `shared`, `androidApp`, `iosApp`,
+    `desktopApp` e `server`.
 -   [x] O pacote principal é `com.imd.tripsplit`.
--   [x] O domínio contempla viagens, participantes e despesas.
--   [x] O projeto considera participantes sem conta.
--   [x] O acompanhamento de valores pagos e pendentes faz parte da
-    proposta.
+-   [x] A arquitetura é MVVM com Repository, em camadas
+    `domain`/`data`/`presentation`, e com injeção de dependência pelo
+    Koin (seção 7.4).
+-   [x] O app busca e envia dados ao backend Ktor com o Ktor Client.
+-   [x] O domínio contempla viagens, participantes, roteiro, despesas,
+    pagamentos e cobranças.
+-   [x] O projeto considera participantes sem conta (seção 9.3).
+-   [x] A divisão de despesas tem os modos simples e personalizado
+    (seção 4.4).
+-   [x] Os valores pagos e pendentes são acompanhados na tela de acertos
+    (seção 4.5).
+-   [x] O CU06 (cobrar dívida) está implementado (seção 12.4).
 -   [x] O Design System utiliza azul, verde e laranja como cores
     principais.
+-   [x] O CI verifica ktlint, detekt e o build Android (seção 13.4).
 -   [x] O projeto utiliza GitHub e fluxo de branches por
     funcionalidade/correção.
 -   [x] Há referência a casos de uso CU01--CU14.
@@ -1127,38 +1452,65 @@ Request.
 ### 16.2 Pendências para completar esta documentação
 
 -   [ ] **TO DO:** Inserir a descrição oficial dos casos de uso
-    CU01--CU14.
--   [ ] **TO DO:** Atualizar a árvore de diretórios com a estrutura real
-    do repositório.
--   [ ] **TO DO:** Registrar as versões atuais das ferramentas e
-    bibliotecas.
--   [ ] **TO DO:** Documentar todos os modelos Kotlin existentes.
--   [ ] **TO DO:** Documentar a estratégia de persistência.
--   [ ] **TO DO:** Formalizar o algoritmo de divisão e arredondamento.
--   [ ] **TO DO:** Formalizar o cálculo de saldos e acertos entre
-    participantes.
--   [ ] **TO DO:** Descrever o fluxo de cobrança via Pix e seus limites.
--   [ ] **TO DO:** Completar a especificação das telas e rotas.
+    CU01--CU14. Só o CU06 está descrito, e o `docs/proposta.md` não traz
+    os demais.
+-   [x] Atualizar a árvore de diretórios com a estrutura real (seções 8.1
+    e 8.3).
+-   [x] Registrar as versões das ferramentas e bibliotecas (seção 7.5).
+-   [x] Documentar os modelos Kotlin existentes (seção 9.1).
+-   [x] Documentar a estratégia de persistência (seção 9.4).
+-   [x] Formalizar o algoritmo de divisão e arredondamento (seção 6.2).
+-   [ ] **TO DO:** Formalizar a consolidação de saldos entre despesas
+    (seção 6.3). O cálculo por despesa já está documentado.
+-   [x] Descrever o fluxo de cobrança via Pix e seus limites (seções 4.6
+    e 12.4).
+-   [x] Completar a especificação das telas e rotas (seção 10).
 -   [ ] **TO DO:** Inserir a divisão atual de responsabilidades da
     equipe.
--   [ ] **TO DO:** Documentar os workflows de CI e os critérios do check
-    `build-and-lint`.
+-   [x] Documentar o workflow de CI e o check `build-and-lint` (seção
+    13.4).
+-   [ ] **TO DO:** Registrar as regras de proteção da branch principal
+    e o modelo de Pull Request.
 -   [ ] **TO DO:** Registrar os critérios de aceite definidos para a
     entrega acadêmica.
 
 ### 16.3 Pendências de produto e implementação
 
--   [ ] **TO DO:** Confirmar quais funcionalidades estão implementadas e
-    quais permanecem planejadas.
--   [ ] **TO DO:** Confirmar as regras de edição e exclusão de despesas.
--   [ ] **TO DO:** Confirmar permissões de organizadores e
-    participantes.
--   [ ] **TO DO:** Confirmar se a divisão será exclusivamente
-    igualitária ou terá outros modos.
--   [ ] **TO DO:** Confirmar o comportamento de participantes sem conta.
--   [ ] **TO DO:** Confirmar como o status de pagamento será atualizado.
--   [ ] **TO DO:** Confirmar se há sincronização de dados entre
-    dispositivos.
+-   [x] Funcionalidades implementadas e planejadas: veja as seções 10.1
+    e 16.1.
+-   [x] Regras de edição e exclusão de despesas: qualquer pessoa com
+    acesso à viagem edita ou exclui, e a exclusão pede confirmação
+    (seção 4.3).
+-   [x] Permissões de organizadores e participantes (seção 3.2).
+-   [x] Modos de divisão: simples e personalizada, sem pesos nem
+    percentuais (seção 4.4).
+-   [x] Comportamento de participantes sem conta: entram na divisão e
+    são cobrados por mensagem copiada (seções 9.3 e 12.4).
+-   [x] Atualização do status de pagamento (seção 4.5).
+-   [x] Sincronização entre dispositivos: viagens, participantes, roteiro
+    e cobranças passam pelo backend; despesas e usuários, não (seção
+    9.4).
+-   [ ] **TO DO:** Persistir as despesas no aparelho e enviá-las ao
+    backend.
+-   [ ] **TO DO:** Ligar a tela de recuperação de senha à navegação.
+-   [ ] **TO DO:** Adicionar o campo de destino ao formulário da viagem.
+-   [ ] **TO DO:** Impedir participantes duplicados na mesma viagem.
+-   [ ] **TO DO:** Informar as pendências financeiras ao excluir um
+    participante (seção 4.2).
+-   [ ] **TO DO:** Decidir se despesas e pagamentos devem ser restritos
+    a algum papel (seção 3.2).
+-   [ ] **TO DO:** Autenticação no backend e armazenamento seguro de
+    senhas.
+-   [ ] **TO DO:** Executar os testes no CI.
+
+------------------------------------------------------------------------
+
+## 17. Histórico de alterações
+
+| Versão | Data | Alterações |
+|---|---|---|
+| 1.0 | Novembro de 2026 | Primeira versão da documentação. |
+| 1.1 | 30/11/2026 | Documentação atualizada com o que já está implementado: arquitetura em camadas com Koin, backend Ktor e Ktor Client, persistência, permissões, modos de divisão, arredondamento, Pix, rotas, testes, CI, versões e CU06 (cobrar dívida). Corrigido o nome de um integrante na seção 15.1. |
 
 ------------------------------------------------------------------------
 
@@ -1168,11 +1520,15 @@ Os seguintes documentos podem detalhar aspectos específicos do projeto:
 
 -   [`docs/designSystem.md`](docs/designSystem.md) --- identidade
     visual, tokens e componentes.
--   `README.md` --- apresentação e instruções rápidas do repositório.
--   `CONTRIBUTING.md` --- convenções de contribuição e colaboração.
--   **TO DO:** criar ou atualizar documentação de arquitetura.
+-   [`docs/proposta.md`](docs/proposta.md) --- proposta inicial do
+    projeto (visão geral, requisitos e arquitetura planejada).
+-   [`docs/README_LOGIN_TUTORIAL.md`](docs/README_LOGIN_TUTORIAL.md) ---
+    guia de estudo sobre a construção da tela de login.
+-   [`docs/interface/`](docs/interface/) --- telas de login e de
+    cadastro de viagem.
+-   **TO DO:** criar o `CONTRIBUTING.md` com as convenções de
+    contribuição (hoje elas estão nas seções 15.3 a 15.5).
 -   **TO DO:** criar ou atualizar documentação dos casos de uso.
--   **TO DO:** criar ou atualizar documentação de testes.
 
 ------------------------------------------------------------------------
 

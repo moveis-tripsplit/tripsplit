@@ -1,6 +1,5 @@
 package com.imd.tripsplit.presentation.screens.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,11 +8,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -32,14 +37,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.imd.tripsplit.domain.cobranca.Pendencia
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripFilter
 import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.components.AvisoDePendencias
 import com.imd.tripsplit.presentation.components.EmptyState
 import com.imd.tripsplit.presentation.components.ErrorState
 import com.imd.tripsplit.presentation.components.FilterChipRow
 import com.imd.tripsplit.presentation.components.LoadingState
+import com.imd.tripsplit.presentation.components.NetworkWarning
 import com.imd.tripsplit.presentation.components.TripCard
+import com.imd.tripsplit.presentation.components.TripSplitIcons
 import com.imd.tripsplit.presentation.components.TripSplitLogo
 import com.imd.tripsplit.presentation.components.TripSummaryDialog
 import com.imd.tripsplit.presentation.state.UiState
@@ -47,13 +56,6 @@ import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.TripSplitTheme
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.ui.graphics.Color
-import com.imd.tripsplit.presentation.components.TripSplitIcons
 
 @Composable
 fun HomeScreen(
@@ -69,6 +71,9 @@ fun HomeScreen(
         viagens = state.viagens,
         selectedFilter = state.selectedFilter,
         summaryTrip = state.summaryTrip,
+        avisoDeRede = state.avisoDeRede,
+        pendencias = state.pendencias,
+        valorAPagarPorViagem = state.valorAPagarPorViagem,
         onFilterSelected = viewModel::onFilterSelected,
         onShowTripSummary = viewModel::onShowTripSummary,
         onDismissTripSummary = viewModel::onDismissTripSummary,
@@ -94,6 +99,9 @@ fun HomeContent(
     onCreateTripClick: () -> Unit,
     onPerfilClick: () -> Unit,
     modifier: Modifier = Modifier,
+    avisoDeRede: String? = null,
+    pendencias: List<Pendencia> = emptyList(),
+    valorAPagarPorViagem: Map<String, Double> = emptyMap(),
 ) {
     val scheme = MaterialTheme.colorScheme
     val appTitle =
@@ -121,10 +129,11 @@ fun HomeContent(
                         onClick = onPerfilClick,
                         modifier = Modifier.padding(end = SpacingSM),
                         shape = CircleShape,
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = scheme.primaryContainer,
-                            contentColor = scheme.onPrimaryContainer,
-                        ),
+                        colors =
+                            IconButtonDefaults.filledIconButtonColors(
+                                containerColor = scheme.primaryContainer,
+                                contentColor = scheme.onPrimaryContainer,
+                            ),
                     ) {
                         Icon(
                             imageVector = TripSplitIcons.User,
@@ -150,7 +159,8 @@ fun HomeContent(
                 Text(
                     text = "+ Nova viagem",
                     fontSize = 14.sp,
-                    color = Color.White, fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         },
@@ -172,6 +182,20 @@ fun HomeContent(
                         .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(SpacingLG),
             ) {
+                avisoDeRede?.let { aviso ->
+                    NetworkWarning(
+                        message = aviso,
+                        onRetry = onRetry,
+                        modifier = Modifier.padding(top = SpacingSM),
+                    )
+                }
+
+                AvisoDePendencias(
+                    pendencias = pendencias,
+                    onAbrirViagem = onNavigateToTripEdit,
+                    modifier = Modifier.padding(top = SpacingSM),
+                )
+
                 // Uma composição por estado; sem `else`, um novo estado em UiState
                 // faz este `when` deixar de compilar até ser tratado aqui.
                 when (viagens) {
@@ -193,6 +217,7 @@ fun HomeContent(
                     is UiState.Sucesso ->
                         TripList(
                             trips = viagens.dados,
+                            valorAPagarPorViagem = valorAPagarPorViagem,
                             selectedFilter = selectedFilter,
                             onFilterSelected = onFilterSelected,
                             onShowTripSummary = onShowTripSummary,
@@ -224,6 +249,7 @@ fun HomeContent(
 @Composable
 private fun TripList(
     trips: List<Trip>,
+    valorAPagarPorViagem: Map<String, Double>,
     selectedFilter: TripFilter,
     onFilterSelected: (TripFilter) -> Unit,
     onShowTripSummary: (Trip) -> Unit,
@@ -259,6 +285,7 @@ private fun TripList(
                 items(filteredTrips, key = { it.id }) { trip ->
                     TripCard(
                         trip = trip,
+                        valorAPagar = valorAPagarPorViagem[trip.id] ?: 0.0,
                         onClick = {
                             if (trip.status == TripStatus.FINISHED) {
                                 // Abre o resumo em tela sobreposta (Diálogo)
@@ -280,7 +307,10 @@ private fun TripList(
 // ====================================================
 
 @Composable
-private fun HomeContentPreview(viagens: UiState<List<Trip>>) {
+private fun HomeContentPreview(
+    viagens: UiState<List<Trip>>,
+    avisoDeRede: String? = null,
+) {
     TripSplitTheme {
         HomeContent(
             viagens = viagens,
@@ -293,6 +323,7 @@ private fun HomeContentPreview(viagens: UiState<List<Trip>>) {
             onNavigateToTripEdit = {},
             onCreateTripClick = {},
             onPerfilClick = {},
+            avisoDeRede = avisoDeRede,
         )
     }
 }
@@ -327,6 +358,29 @@ fun HomeSucessoPreview() {
                 ),
             ),
         ),
+    )
+}
+
+@Preview
+@Composable
+fun HomeSemConexaoComDadosLocaisPreview() {
+    HomeContentPreview(
+        viagens =
+            UiState.Sucesso(
+                listOf(
+                    Trip(
+                        id = "preview-2",
+                        title = "Chapada Diamantina",
+                        destination = "Lençóis",
+                        status = TripStatus.UPCOMING,
+                        totalAmount = 2400.0,
+                        myBalance = 0.0,
+                        startDate = "10/07/2027",
+                        endDate = "15/07/2027",
+                    ),
+                ),
+            ),
+        avisoDeRede = "Sem conexão com o servidor. Verifique sua internet e se o backend está no ar.",
     )
 }
 

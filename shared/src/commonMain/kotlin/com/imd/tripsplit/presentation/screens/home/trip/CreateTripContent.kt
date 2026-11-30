@@ -46,6 +46,8 @@ fun CreateTripContent(
     totalGastos: Double = 0.0,
     totalPagoOrganizador: Double = 0.0,
     onExcluirViagemClick: () -> Unit = {},
+    /** Avisos exibidos logo abaixo do cabeçalho, como as pendências do usuário na viagem (CU06). */
+    avisos: @Composable () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
 
@@ -77,6 +79,8 @@ fun CreateTripContent(
             )
 
             Spacer(modifier = Modifier.height(SpacingLG))
+
+            avisos()
 
             // 2. Informações gerais
             TripInfoCard(

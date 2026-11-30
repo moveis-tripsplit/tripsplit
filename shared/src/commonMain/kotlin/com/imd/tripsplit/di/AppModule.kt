@@ -1,10 +1,14 @@
 package com.imd.tripsplit.di
 
 import com.imd.tripsplit.data.remote.ActivityApiClient
+import com.imd.tripsplit.data.remote.CobrancaApiClient
 import com.imd.tripsplit.data.remote.ParticipantApiClient
+import com.imd.tripsplit.data.remote.TripApiClient
+import com.imd.tripsplit.data.repository.CobrancaRepositoryImpl
 import com.imd.tripsplit.data.repository.DespesasRepositoryImpl
 import com.imd.tripsplit.data.repository.TripRepositoryImpl
 import com.imd.tripsplit.data.repository.UserRepositoryImpl
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
@@ -26,14 +30,20 @@ val dataModule: Module =
     module {
         single { ActivityApiClient() }
         single { ParticipantApiClient() }
+        single { TripApiClient() }
+        single { CobrancaApiClient() }
 
         single<UserRepository> { UserRepositoryImpl() }
         single<DespesasRepository> { DespesasRepositoryImpl() }
+        single<CobrancaRepository> {
+            CobrancaRepositoryImpl(apiClientProvider = { get() })
+        }
 
         single<TripRepository> {
             TripRepositoryImpl(
                 activityApiClientProvider = { get() },
                 participantApiClientProvider = { get() },
+                tripApiClientProvider = { get() },
             )
         }
     }
@@ -49,6 +59,7 @@ val presentationModule: Module =
                 tripRepository = get(),
                 userRepository = get(),
                 despesasRepository = get(),
+                cobrancaRepository = get(),
             )
         }
 
@@ -64,6 +75,7 @@ val presentationModule: Module =
                 tripRepository = get(),
                 userRepository = get(),
                 despesasRepository = get(),
+                cobrancaRepository = get(),
                 tripId = params.getOrNull<String>(),
             )
         }
@@ -82,6 +94,8 @@ val presentationModule: Module =
                 despesaId = despesaId,
                 despesasRepository = get(),
                 tripRepository = get(),
+                userRepository = get(),
+                cobrancaRepository = get(),
             )
         }
     }

@@ -2,12 +2,16 @@ package com.imd.tripsplit.presentation.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.imd.tripsplit.domain.cobranca.RegrasDeCobranca
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripFilter
 import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.CobrancaRepository
+import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
 import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.state.mensagemAoCarregar
 import com.imd.tripsplit.presentation.state.toUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,48 +21,102 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.imd.tripsplit.domain.repository.DespesasRepository
 
 class HomeViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
     private val despesasRepository: DespesasRepository,
+    private val cobrancaRepository: CobrancaRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private var carregamento: Job? = null
+    private val sincronizacao = MutableStateFlow<Sincronizacao>(Sincronizacao.Pendente)
 
     init {
         carregarViagens()
+        observarPendencias()
     }
 
-    /**
-     * Carrega (ou recarrega) as viagens do usuário numa corrotina do [viewModelScope].
-     * Também é usada pela ação "Tentar de novo" do estado de erro.
-     */
+    /** Exibe as cobranças pendentes em que o usuário é a pessoa cobrada. */
+    private fun observarPendencias() {
+        viewModelScope.launch {
+            combine(
+                tripRepository.trips,
+                userRepository.currentUser,
+                cobrancaRepository.cobrancas,
+            ) { trips, user, cobrancas ->
+                RegrasDeCobranca.pendenciasDoUsuario(
+                    user,
+                    filterTripsForUser(trips, user),
+                    cobrancas,
+                )
+            }.collect { pendencias ->
+                _uiState.update { it.copy(pendencias = pendencias) }
+            }
+        }
+    }
+
+    /** Atualiza os dados remotos e acompanha os totais das despesas salvas no aparelho. */
     fun carregarViagens() {
         carregamento?.cancel()
-        _uiState.update { it.copy(viagens = UiState.Carregando) }
+        sincronizacao.value = Sincronizacao.Pendente
+        _uiState.update { it.copy(viagens = UiState.Carregando, avisoDeRede = null) }
 
         carregamento =
             viewModelScope.launch {
+                launch { cobrancaRepository.atualizar() }
+
+                launch {
+                    sincronizacao.value =
+                        tripRepository.refreshTrips().fold(
+                            onSuccess = { Sincronizacao.Concluida },
+                            onFailure = { Sincronizacao.Falhou(it) },
+                        )
+                }
+
                 combine(
                     tripRepository.trips,
                     userRepository.currentUser,
                     despesasRepository.observarTotaisPorViagem(),
-                ) { allTrips, user, totaisPorViagem ->
-                    val viagens = filterTripsForUser(allTrips, user).map { trip ->
-                        trip.copy(totalAmount = totaisPorViagem[trip.id] ?: 0.0)
-                    }
+                    sincronizacao,
+                ) { allTrips, user, totaisPorViagem, sync ->
+                    val viagens =
+                        filterTripsForUser(allTrips, user).map { trip ->
+                            trip.copy(totalAmount = totaisPorViagem[trip.id] ?: 0.0)
+                        }
 
-                    viagens.toUiState()
+                    estadoDaTela(viagens, sync)
                 }.catch { erro ->
-                    emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens."))
-                }.collect { estado ->
-                    _uiState.update { it.copy(viagens = estado) }
+                    emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens.") to null)
+                }.collect { (viagens, aviso) ->
+                    _uiState.update { it.copy(viagens = viagens, avisoDeRede = aviso) }
                 }
             }
+    }
+
+    private fun estadoDaTela(
+        viagens: List<Trip>,
+        sync: Sincronizacao,
+    ): Pair<UiState<List<Trip>>, String?> {
+        val falha = (sync as? Sincronizacao.Falhou)?.erro
+        return when {
+            viagens.isNotEmpty() -> viagens.toUiState() to falha?.let(::mensagemAoCarregar)
+            falha != null -> UiState.Erro(mensagemAoCarregar(falha)) to null
+            sync == Sincronizacao.Pendente -> UiState.Carregando to null
+            else -> UiState.Vazio to null
+        }
+    }
+
+    private sealed interface Sincronizacao {
+        data object Pendente : Sincronizacao
+
+        data object Concluida : Sincronizacao
+
+        data class Falhou(
+            val erro: Throwable,
+        ) : Sincronizacao
     }
 
     fun onFilterSelected(filter: TripFilter) {
@@ -89,10 +147,7 @@ class HomeViewModel(
                     (p.userId != null && p.userId == uid) ||
                         (
                             !p.email.isNullOrBlank() &&
-                                p.email.trim().equals(
-                                    uEmail,
-                                    ignoreCase = true
-                                )
+                                p.email.trim().equals(uEmail, ignoreCase = true)
                         )
                 }
         }

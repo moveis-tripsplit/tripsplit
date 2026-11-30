@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -33,26 +34,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.OrigemDespesa
 import com.imd.tripsplit.domain.model.Participant
-import com.imd.tripsplit.presentation.theme.BorderDark
-import com.imd.tripsplit.presentation.theme.ErrorDark
-import com.imd.tripsplit.presentation.theme.PrimaryDark
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
-import com.imd.tripsplit.presentation.theme.SurfaceDark
-import com.imd.tripsplit.presentation.theme.TextPrimaryDark
-import com.imd.tripsplit.presentation.theme.TextSecondaryDark
 import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlin.math.roundToLong
 import kotlin.random.Random
-import androidx.compose.material3.MaterialTheme
 
 private enum class TipoDivisao {
     SIMPLES,
@@ -451,12 +444,13 @@ fun ModalCadastroDespesa(
                     onSalvar(despesaFinal)
                 },
                 enabled = podeSalvar,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = cores.primary,
-                    contentColor = cores.onPrimary,
-                    disabledContainerColor = cores.surfaceVariant,
-                    disabledContentColor = cores.onSurfaceVariant,
-                )
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = cores.primary,
+                        contentColor = cores.onPrimary,
+                        disabledContainerColor = cores.surfaceVariant,
+                        disabledContentColor = cores.onSurfaceVariant,
+                    )
             ) {
                 Text(
                     text = if (despesa == null) "Salvar" else "Salvar alterações",

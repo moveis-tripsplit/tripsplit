@@ -33,10 +33,11 @@ fun DeleteTripDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = cores.errorContainer,
-                    contentColor = cores.onErrorContainer,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = cores.errorContainer,
+                        contentColor = cores.onErrorContainer,
+                    ),
             ) {
                 Text("Excluir viagem", color = cores.onErrorContainer)
             }

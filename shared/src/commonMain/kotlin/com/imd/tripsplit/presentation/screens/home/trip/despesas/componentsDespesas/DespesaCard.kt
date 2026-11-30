@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +39,6 @@ import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
 import kotlin.math.abs
 import kotlin.math.roundToLong
-import androidx.compose.ui.graphics.Color
 
 @Composable
 fun DespesaCard(
@@ -48,7 +48,6 @@ fun DespesaCard(
     onEditar: () -> Unit,
     onExcluir: () -> Unit
 ) {
-
     val cores = MaterialTheme.colorScheme
 
     var mostrarConfirmacaoExclusao by remember(despesa.id) {
@@ -159,7 +158,8 @@ fun DespesaCard(
                                 contentColor = cores.primary,
                             )
                     ) {
-                        Text("Ver acertos", color = Color.White, fontWeight = FontWeight.Bold)                    }
+                        Text("Ver acertos", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
 
                     Spacer(modifier = Modifier.width(SpacingXS))
 
@@ -178,7 +178,8 @@ fun DespesaCard(
                             "Editar",
                             color = if (contaQuitada) cores.onSurfaceVariant else Color.White,
                             fontWeight = FontWeight.Bold,
-                        )                    }
+                        )
+                    }
 
                     Spacer(modifier = Modifier.width(SpacingXS))
 
@@ -188,12 +189,14 @@ fun DespesaCard(
                         },
                         shape = RoundedCornerShape(10.dp),
                         border = BorderStroke(1.dp, cores.outlineVariant),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = cores.error,
-                            contentColor = cores.onError,
-                        )
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                containerColor = cores.error,
+                                contentColor = cores.onError,
+                            )
                     ) {
-                        Text("Excluir", color = Color.White, fontWeight = FontWeight.Bold)                    }
+                        Text("Excluir", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
                 }
             } else {
                 Text(
@@ -231,9 +234,10 @@ fun DespesaCard(
                         mostrarConfirmacaoExclusao = false
                         onExcluir()
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        containerColor = cores.errorContainer,
-                    ),
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            containerColor = cores.errorContainer,
+                        ),
                 ) {
                     Text("Excluir", color = cores.onErrorContainer)
                 }
@@ -247,7 +251,6 @@ fun DespesaCard(
                     Text("Cancelar", color = cores.onSurface)
                 }
             },
-
             containerColor = cores.surface,
             titleContentColor = cores.onSurface,
             textContentColor = cores.onSurfaceVariant,

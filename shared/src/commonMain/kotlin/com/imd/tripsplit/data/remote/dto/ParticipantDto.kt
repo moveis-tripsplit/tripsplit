@@ -4,12 +4,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ParticipantRequestDto(
+    val id: String? = null,
     val name: String,
     val email: String? = null,
     val role: String = "Participante",
     val contactOrPix: String? = null,
     val hasAccount: Boolean = false,
     val userId: String? = null,
+    val isCreator: Boolean = false,
 )
 
 @Serializable
@@ -23,6 +25,7 @@ data class ParticipantResponseDto(
     val hasAccount: Boolean = false,
     val userId: String? = null,
     val avatarUrl: String? = null,
+    val isCreator: Boolean = false,
 )
 
 fun ParticipantResponseDto.toParticipant(): com.imd.tripsplit.domain.model.Participant =
@@ -32,18 +35,21 @@ fun ParticipantResponseDto.toParticipant(): com.imd.tripsplit.domain.model.Parti
         email = email,
         avatarUrl = avatarUrl,
         role = role,
-        isOrganizer = role.equals("Organizador", ignoreCase = true),
+        isOrganizer = isCreator || role.equals("Organizador", ignoreCase = true),
         contactOrPix = contactOrPix,
         hasAccount = hasAccount,
         userId = userId,
+        isCreator = isCreator,
     )
 
 fun com.imd.tripsplit.domain.model.Participant.toRequestDto(): ParticipantRequestDto =
     ParticipantRequestDto(
+        id = id,
         name = name,
         email = email,
         role = role,
         contactOrPix = contactOrPix,
         hasAccount = hasAccount,
         userId = userId,
+        isCreator = isCreator,
     )

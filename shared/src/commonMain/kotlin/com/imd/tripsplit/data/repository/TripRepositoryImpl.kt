@@ -3,10 +3,15 @@ package com.imd.tripsplit.data.repository
 import com.imd.tripsplit.data.local.LocalDataManager
 import com.imd.tripsplit.data.remote.ActivityApiClient
 import com.imd.tripsplit.data.remote.ParticipantApiClient
-import com.imd.tripsplit.data.remote.dto.ActivityRequestDto
-import com.imd.tripsplit.data.remote.dto.ActivityResponseDto
+import com.imd.tripsplit.data.remote.TripApiClient
+import com.imd.tripsplit.data.remote.dto.toActivityRequest
+import com.imd.tripsplit.data.remote.dto.toDto
 import com.imd.tripsplit.data.remote.dto.toParticipant
 import com.imd.tripsplit.data.remote.dto.toRequestDto
+import com.imd.tripsplit.data.remote.dto.toTrip
+import com.imd.tripsplit.data.remote.dto.toTripActivity
+import com.imd.tripsplit.data.remote.toFalhaDeRede
+import com.imd.tripsplit.data.remote.traduzirFalhaDeRede
 import com.imd.tripsplit.domain.model.Participant
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripActivity
@@ -22,12 +27,24 @@ import kotlinx.coroutines.flow.StateFlow
 class TripRepositoryImpl(
     activityApiClientProvider: () -> ActivityApiClient = { ActivityApiClient() },
     participantApiClientProvider: () -> ParticipantApiClient = { ParticipantApiClient() },
+    tripApiClientProvider: () -> TripApiClient = { TripApiClient() },
 ) : TripRepository {
     override val trips: StateFlow<List<Trip>> = LocalDataManager.trips
 
     private val activityApiClient by lazy(activityApiClientProvider)
 
     private val apiClient by lazy(participantApiClientProvider)
+
+    private val tripApiClient by lazy(tripApiClientProvider)
+
+    override suspend fun refreshTrips(): Result<List<Trip>> =
+        tripApiClient
+            .getTrips()
+            .map { dtos ->
+                val remoteTrips = dtos.map { it.toTrip() }
+                LocalDataManager.mergeRemoteTrips(remoteTrips)
+                remoteTrips
+            }.traduzirFalhaDeRede()
 
     override suspend fun fetchActivities(tripId: String): Result<List<TripActivity>> =
         activityApiClient.getActivities(tripId).map { activities ->
@@ -66,8 +83,7 @@ class TripRepositoryImpl(
 
     override fun getTrip(id: String): Trip? = LocalDataManager.getTrip(id)
 
-    override fun excluirViagem(tripId: String): Result<Unit> =
-        LocalDataManager.excluirViagem(tripId)
+    override fun excluirViagem(tripId: String): Result<Unit> = LocalDataManager.excluirViagem(tripId)
 
     override fun updateTrip(
         updated: Trip,
@@ -202,6 +218,9 @@ class TripRepositoryImpl(
         }
 
         return try {
+            // A viagem precisa existir no servidor antes das suas atividades.
+            tripApiClient.upsertTrip(currentTrip().toDto()).getOrThrow()
+
             for (localId in currentTrip().pendingActivityUpsertIds) {
                 val activity = currentTrip().activities.first { it.id == localId }
 
@@ -241,27 +260,8 @@ class TripRepositoryImpl(
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            Result.failure(error)
+            // Exceções do Ktor viram SemConexao / RespostaInvalida; as demais seguem como estão.
+            Result.failure(error.toFalhaDeRede())
         }
     }
 }
-
-private fun ActivityResponseDto.toTripActivity(localId: String = this.id): TripActivity =
-    TripActivity(
-        id = localId,
-        title = title,
-        dateHour = dateHour,
-        location = location,
-        estimatedCost = estimatedCost,
-        participantIds = participantIds,
-        remoteId = this.id,
-    )
-
-private fun TripActivity.toActivityRequest(): ActivityRequestDto =
-    ActivityRequestDto(
-        title = title,
-        dateHour = dateHour,
-        location = location,
-        estimatedCost = estimatedCost,
-        participantIds = participantIds,
-    )
