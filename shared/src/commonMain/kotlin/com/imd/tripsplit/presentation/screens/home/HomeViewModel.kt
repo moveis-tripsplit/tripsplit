@@ -1,14 +1,14 @@
-package com.imd.tripsplit.ui.screens.home
+package com.imd.tripsplit.presentation.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.data.UserRepository
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripFilter
-import com.imd.tripsplit.model.User
-import com.imd.tripsplit.ui.state.UiState
-import com.imd.tripsplit.ui.state.toUiState
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripFilter
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.domain.repository.UserRepository
+import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.state.toUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val tripRepository: TripRepository = TripRepository,
-    private val userRepository: UserRepository = UserRepository,
+    private val tripRepository: TripRepository,
+    private val userRepository: UserRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()

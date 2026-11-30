@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.presentation.trip.expenses
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,18 +29,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.ui.components.ErrorState
-import com.imd.tripsplit.ui.components.LoadingState
-import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.DespesaCard
-import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ModalCadastroDespesa
-import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ResumoFinanceiro
-import com.imd.tripsplit.ui.state.UiState
-import com.imd.tripsplit.ui.theme.BackgroundDark
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.presentation.components.ErrorState
+import com.imd.tripsplit.presentation.components.LoadingState
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas.DespesaCard
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas.ModalCadastroDespesa
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas.ResumoFinanceiro
+import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.theme.BackgroundDark
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components.participants
+package com.imd.tripsplit.presentation.screens.home.trip.components.participants
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.ui.theme.RadiusXL
+import com.imd.tripsplit.presentation.theme.RadiusXL
 
 /**
  * Badge de papel do participante (Organizador, Criador ou Participante).

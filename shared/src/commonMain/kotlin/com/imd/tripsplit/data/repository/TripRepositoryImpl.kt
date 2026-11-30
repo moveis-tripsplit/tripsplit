@@ -1,35 +1,47 @@
-package com.imd.tripsplit.data
+package com.imd.tripsplit.data.repository
 
+import com.imd.tripsplit.data.local.LocalDataManager
 import com.imd.tripsplit.data.remote.ActivityApiClient
 import com.imd.tripsplit.data.remote.ParticipantApiClient
 import com.imd.tripsplit.data.remote.dto.ActivityRequestDto
 import com.imd.tripsplit.data.remote.dto.ActivityResponseDto
 import com.imd.tripsplit.data.remote.dto.toParticipant
 import com.imd.tripsplit.data.remote.dto.toRequestDto
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.User
-import com.imd.tripsplit.ui.screens.home.trip.TripActivity
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripActivity
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.TripRepository
 import kotlinx.coroutines.flow.StateFlow
 
-object TripRepository {
-    val trips: StateFlow<List<Trip>> = LocalDataManager.trips
+/**
+ * Implementação de [TripRepository]: persistência local (offline-first) com
+ * sincronização remota via Ktor. Os clientes HTTP são recebidos por provedores e
+ * criados apenas no primeiro uso.
+ */
+class TripRepositoryImpl(
+    activityApiClientProvider: () -> ActivityApiClient = { ActivityApiClient() },
+    participantApiClientProvider: () -> ParticipantApiClient = { ParticipantApiClient() },
+) : TripRepository {
+    override val trips: StateFlow<List<Trip>> = LocalDataManager.trips
 
-    private val activityApiClient by lazy { ActivityApiClient() }
+    private val activityApiClient by lazy(activityApiClientProvider)
 
-    suspend fun fetchActivities(tripId: String): Result<List<TripActivity>> =
+    private val apiClient by lazy(participantApiClientProvider)
+
+    override suspend fun fetchActivities(tripId: String): Result<List<TripActivity>> =
         activityApiClient.getActivities(tripId).map { activities ->
             activities.map { it.toTripActivity() }
         }
 
-    suspend fun createActivity(
+    override suspend fun createActivity(
         tripId: String,
         activity: TripActivity,
     ): Result<TripActivity> =
         activityApiClient.createActivity(tripId, activity.toActivityRequest())
             .map { it.toTripActivity(localId = activity.id) }
 
-    suspend fun updateActivity(
+    override suspend fun updateActivity(
         tripId: String,
         activity: TripActivity,
     ): Result<TripActivity> {
@@ -43,54 +55,36 @@ object TripRepository {
             .map { it.toTripActivity(localId = activity.id) }
     }
 
-    suspend fun deleteActivity(
+    override suspend fun deleteActivity(
         tripId: String,
         activityId: String,
     ): Result<Unit> = activityApiClient.deleteActivity(tripId, activityId)
 
-    private var _apiClient: ParticipantApiClient? = null
-    var apiClient: ParticipantApiClient
-        get() {
-            if (_apiClient == null) {
-                _apiClient =
-                    try {
-                        ParticipantApiClient()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        ParticipantApiClient()
-                    }
-            }
-            return _apiClient!!
-        }
-        set(value) {
-            _apiClient = value
-        }
-
-    fun addTrip(trip: Trip) {
+    override fun addTrip(trip: Trip) {
         LocalDataManager.addTrip(trip)
     }
 
-    fun getTrip(id: String): Trip? = LocalDataManager.getTrip(id)
+    override fun getTrip(id: String): Trip? = LocalDataManager.getTrip(id)
 
-    fun updateTrip(
+    override fun updateTrip(
         updated: Trip,
-        requesterUserId: String? = null,
-        requesterEmail: String? = null,
+        requesterUserId: String?,
+        requesterEmail: String?,
     ): Result<Trip> = LocalDataManager.updateTrip(updated, requesterUserId, requesterEmail)
 
-    fun getTripsForCurrentUser(): List<Trip> = LocalDataManager.getTripsForCurrentUser()
+    override fun getTripsForCurrentUser(): List<Trip> = LocalDataManager.getTripsForCurrentUser()
 
     // --- PARTICIPANTES ---
 
-    fun findUserByEmail(email: String): User? = LocalDataManager.findUserByEmail(email)
+    override fun findUserByEmail(email: String): User? = LocalDataManager.findUserByEmail(email)
 
-    fun getParticipants(tripId: String): List<Participant> = LocalDataManager.getTripParticipants(tripId)
+    override fun getParticipants(tripId: String): List<Participant> = LocalDataManager.getTripParticipants(tripId)
 
-    suspend fun addParticipant(
+    override suspend fun addParticipant(
         tripId: String,
         participant: Participant,
-        requesterUserId: String? = null,
-        requesterEmail: String? = null,
+        requesterUserId: String?,
+        requesterEmail: String?,
     ): Result<Participant> {
         // 1. Persistência local imediata (Offline-First)
         val localResult =
@@ -125,11 +119,11 @@ object TripRepository {
         return Result.success(savedParticipant)
     }
 
-    suspend fun updateParticipant(
+    override suspend fun updateParticipant(
         tripId: String,
         participant: Participant,
-        requesterUserId: String? = null,
-        requesterEmail: String? = null,
+        requesterUserId: String?,
+        requesterEmail: String?,
     ): Result<Participant> {
         val localResult =
             LocalDataManager.updateParticipantInTrip(
@@ -149,12 +143,12 @@ object TripRepository {
         return localResult
     }
 
-    suspend fun removeParticipant(
+    override suspend fun removeParticipant(
         tripId: String,
         participantId: String,
-        requesterUserId: String? = null,
-        requesterEmail: String? = null,
-        hasFinancialPending: Boolean = false,
+        requesterUserId: String?,
+        requesterEmail: String?,
+        hasFinancialPending: Boolean,
     ): Result<Unit> {
         val localResult =
             LocalDataManager.removeParticipantFromTrip(
@@ -175,7 +169,7 @@ object TripRepository {
         return localResult
     }
 
-    suspend fun syncParticipants(tripId: String): Result<List<Participant>> {
+    override suspend fun syncParticipants(tripId: String): Result<List<Participant>> {
         return try {
             val remoteResult = apiClient.getParticipants(tripId)
             if (remoteResult.isSuccess) {
@@ -193,7 +187,7 @@ object TripRepository {
         }
     }
 
-    suspend fun syncPendingActivities(
+    override suspend fun syncPendingActivities(
         tripId: String,
         requesterUserId: String?,
         requesterEmail: String?,

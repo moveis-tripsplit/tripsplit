@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components.participants
+package com.imd.tripsplit.presentation.screens.home.trip.components.participants
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

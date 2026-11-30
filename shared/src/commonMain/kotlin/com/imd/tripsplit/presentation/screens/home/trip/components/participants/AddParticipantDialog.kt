@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components.participants
+package com.imd.tripsplit.presentation.screens.home.trip.components.participants
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,18 +30,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
-import com.imd.tripsplit.ui.theme.RadiusLG
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
+import com.imd.tripsplit.presentation.theme.RadiusLG
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
 import kotlin.random.Random
 
 @Composable
 fun AddParticipantDialog(
-    isCreator: Boolean = true,
+    onFindUserByEmail: (String) -> User?,
     onDismiss: () -> Unit,
     onConfirm: (TripParticipant) -> Unit,
+    isCreator: Boolean = true,
 ) {
     var hasAccountTab by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
@@ -130,7 +131,7 @@ fun AddParticipantDialog(
                             email = it
                             errorMessage = null
                             // Busca automática se já existir
-                            val foundUser = TripRepository.findUserByEmail(it)
+                            val foundUser = onFindUserByEmail(it)
                             if (foundUser != null && name.isBlank()) {
                                 name = foundUser.name
                             }
@@ -257,7 +258,7 @@ fun AddParticipantDialog(
                         if (trimmedName.isNotBlank()) {
                             trimmedName
                         } else {
-                            val user = TripRepository.findUserByEmail(trimmedEmail)
+                            val user = onFindUserByEmail(trimmedEmail)
                             user?.name ?: trimmedEmail.substringBefore("@")
                         }
 
@@ -270,7 +271,7 @@ fun AddParticipantDialog(
                             .joinToString("")
                             .ifEmpty { "P" }
 
-                    val matchedUser = if (hasAccountTab) TripRepository.findUserByEmail(trimmedEmail) else null
+                    val matchedUser = if (hasAccountTab) onFindUserByEmail(trimmedEmail) else null
 
                     val participant =
                         TripParticipant(

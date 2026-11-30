@@ -1,9 +1,9 @@
-package com.imd.tripsplit.ui.screens.home
+package com.imd.tripsplit.presentation.screens.home
 
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripFilter
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.state.UiState
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripFilter
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.state.UiState
 
 /**
  * Estado imutável da tela inicial (lista de viagens do usuário).

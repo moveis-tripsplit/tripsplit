@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.perfil
+package com.imd.tripsplit.presentation.screens.home.perfil
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -34,13 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imd.tripsplit.ui.components.TripSplitIcons
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.RadiusXL
-import com.imd.tripsplit.ui.theme.Spacing2XL
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingXL
+import com.imd.tripsplit.presentation.components.TripSplitIcons
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.RadiusXL
+import com.imd.tripsplit.presentation.theme.Spacing2XL
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingXL
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

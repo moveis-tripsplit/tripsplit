@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,20 +36,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.OrigemDespesa
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.ui.theme.BorderDark
-import com.imd.tripsplit.ui.theme.ErrorDark
-import com.imd.tripsplit.ui.theme.PrimaryDark
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.SpacingXS
-import com.imd.tripsplit.ui.theme.SurfaceDark
-import com.imd.tripsplit.ui.theme.TextPrimaryDark
-import com.imd.tripsplit.ui.theme.TextSecondaryDark
-import com.imd.tripsplit.ui.theme.TripSplitTypography
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.OrigemDespesa
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.presentation.theme.BorderDark
+import com.imd.tripsplit.presentation.theme.ErrorDark
+import com.imd.tripsplit.presentation.theme.PrimaryDark
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingXS
+import com.imd.tripsplit.presentation.theme.SurfaceDark
+import com.imd.tripsplit.presentation.theme.TextPrimaryDark
+import com.imd.tripsplit.presentation.theme.TextSecondaryDark
+import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlin.math.roundToLong
 import kotlin.random.Random
 

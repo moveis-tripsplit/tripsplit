@@ -1,6 +1,6 @@
-package com.imd.tripsplit.ui.screens.home.perfil
+package com.imd.tripsplit.presentation.screens.home.perfil
 
-import com.imd.tripsplit.model.User
+import com.imd.tripsplit.domain.model.User
 
 /**
  * Estado imutável da tela de perfil.

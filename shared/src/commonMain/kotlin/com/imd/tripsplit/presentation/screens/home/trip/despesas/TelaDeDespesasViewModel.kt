@@ -1,13 +1,12 @@
-package com.imd.tripsplit.ui.screens.home.trip.despesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.imd.tripsplit.data.DespesasRepository
-import com.imd.tripsplit.data.DespesasRepositoryImpl
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.ui.state.UiState
-import com.imd.tripsplit.ui.state.toUiState
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.repository.DespesasRepository
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.state.toUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +18,8 @@ import kotlinx.coroutines.launch
 
 class TelaDeDespesasViewModel(
     private val tripId: String,
-    private val despesasRepository: DespesasRepository = DespesasRepositoryImpl,
-    private val tripRepository: TripRepository = TripRepository,
+    private val despesasRepository: DespesasRepository,
+    private val tripRepository: TripRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TelaDeDespesasUiState(tripId = tripId))
     val uiState: StateFlow<TelaDeDespesasUiState> = _uiState.asStateFlow()

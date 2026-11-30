@@ -1,7 +1,7 @@
-package com.imd.tripsplit.data
+package com.imd.tripsplit.presentation.mapper
 
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
 
 fun TripParticipant.toParticipant(): Participant =
     Participant(

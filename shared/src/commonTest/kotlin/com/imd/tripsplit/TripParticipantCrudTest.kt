@@ -1,17 +1,18 @@
 package com.imd.tripsplit
 
-import com.imd.tripsplit.data.LocalDataManager
-import com.imd.tripsplit.data.TripRepository
+import com.imd.tripsplit.data.local.LocalDataManager
 import com.imd.tripsplit.data.remote.ParticipantApiClient
 import com.imd.tripsplit.data.remote.dto.ParticipantRequestDto
-import com.imd.tripsplit.domain.TripParticipantValidator
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.screens.home.trip.CreateTripAction
-import com.imd.tripsplit.ui.screens.home.trip.CreateTripUiState
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
-import com.imd.tripsplit.ui.screens.home.trip.reduce
+import com.imd.tripsplit.data.repository.TripRepositoryImpl
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.domain.validation.TripParticipantValidator
+import com.imd.tripsplit.presentation.screens.home.trip.CreateTripAction
+import com.imd.tripsplit.presentation.screens.home.trip.CreateTripUiState
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
+import com.imd.tripsplit.presentation.screens.home.trip.reduce
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -28,6 +29,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class TripParticipantCrudTest {
+    private val tripRepository: TripRepository = TripRepositoryImpl()
+
     private fun createSampleTrip(
         id: String = "trip-test-1",
         organizerCount: Int = 1,
@@ -341,7 +344,7 @@ class TripParticipantCrudTest {
         // 1. Cadastra os dois usuários
         val user1 =
             LocalDataManager.registerUser(
-                com.imd.tripsplit.model.User(
+                com.imd.tripsplit.domain.model.User(
                     id = "user-${kotlin.random.Random.nextInt(10000, 99999)}",
                     name = "Criador da Viagem",
                     email = user1Email,
@@ -351,7 +354,7 @@ class TripParticipantCrudTest {
 
         val user2 =
             LocalDataManager.registerUser(
-                com.imd.tripsplit.model.User(
+                com.imd.tripsplit.domain.model.User(
                     id = "user-${kotlin.random.Random.nextInt(10000, 99999)}",
                     name = "Participante Convidado",
                     email = user2Email,
@@ -385,15 +388,15 @@ class TripParticipantCrudTest {
                         )
                     ),
             )
-        TripRepository.addTrip(trip)
+        tripRepository.addTrip(trip)
 
         // 3. User 1 vê a viagem
-        val user1Trips = TripRepository.getTripsForCurrentUser()
+        val user1Trips = tripRepository.getTripsForCurrentUser()
         assertTrue(user1Trips.any { it.id == tripId }, "Criador da viagem deve ver a viagem.")
 
         // 4. User 2 faz login
         LocalDataManager.login(user2Email, "123")
-        val user2Trips = TripRepository.getTripsForCurrentUser()
+        val user2Trips = tripRepository.getTripsForCurrentUser()
         assertTrue(user2Trips.any { it.id == tripId }, "Participante com conta deve ver a viagem em sua lista de viagens.")
     }
 

@@ -25,8 +25,8 @@ data class ParticipantResponseDto(
     val avatarUrl: String? = null,
 )
 
-fun ParticipantResponseDto.toParticipant(): com.imd.tripsplit.model.Participant =
-    com.imd.tripsplit.model.Participant(
+fun ParticipantResponseDto.toParticipant(): com.imd.tripsplit.domain.model.Participant =
+    com.imd.tripsplit.domain.model.Participant(
         id = id,
         name = name,
         email = email,
@@ -38,7 +38,7 @@ fun ParticipantResponseDto.toParticipant(): com.imd.tripsplit.model.Participant 
         userId = userId,
     )
 
-fun com.imd.tripsplit.model.Participant.toRequestDto(): ParticipantRequestDto =
+fun com.imd.tripsplit.domain.model.Participant.toRequestDto(): ParticipantRequestDto =
     ParticipantRequestDto(
         name = name,
         email = email,

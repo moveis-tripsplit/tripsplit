@@ -1,11 +1,10 @@
-package com.imd.tripsplit.presentation.trip.expenses
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeDespesasViewModel
+import com.imd.tripsplit.domain.model.Despesa
 
 @Composable
 fun TelaDeDespesasScreen(

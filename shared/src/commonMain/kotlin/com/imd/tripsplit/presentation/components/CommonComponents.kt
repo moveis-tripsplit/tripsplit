@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -27,13 +27,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.theme.RadiusLG
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.SpacingXS
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.theme.RadiusLG
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingXS
 import kotlin.math.abs
 import kotlin.math.roundToLong
 

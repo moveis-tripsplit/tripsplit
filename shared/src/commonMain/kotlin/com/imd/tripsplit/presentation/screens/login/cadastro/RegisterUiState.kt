@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.login.cadastro
+package com.imd.tripsplit.presentation.screens.login.cadastro
 
 import kotlinx.datetime.LocalDate
 

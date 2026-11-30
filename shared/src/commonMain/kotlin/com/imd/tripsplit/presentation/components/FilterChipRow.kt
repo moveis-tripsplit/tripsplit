@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,9 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.model.TripFilter
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.domain.model.TripFilter
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingSM
 
 // Filtros: selecionado = Primary (azul é a cor de seleção), pílula
 @Composable

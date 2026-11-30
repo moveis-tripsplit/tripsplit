@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.theme
+package com.imd.tripsplit.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

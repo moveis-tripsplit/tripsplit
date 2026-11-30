@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components
+package com.imd.tripsplit.presentation.screens.home.trip.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -22,13 +22,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.ui.theme.BlueOcean
-import com.imd.tripsplit.ui.theme.BorderLight
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.RadiusXL
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingXL
-import com.imd.tripsplit.ui.theme.TextSecondary
+import com.imd.tripsplit.presentation.theme.BlueOcean
+import com.imd.tripsplit.presentation.theme.BorderLight
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.RadiusXL
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingXL
+import com.imd.tripsplit.presentation.theme.TextSecondary
 
 @Composable
 fun CreateTripBottomBar(

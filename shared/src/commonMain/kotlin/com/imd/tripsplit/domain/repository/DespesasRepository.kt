@@ -1,6 +1,6 @@
-package com.imd.tripsplit.data
+package com.imd.tripsplit.domain.repository
 
-import com.imd.tripsplit.model.Despesa
+import com.imd.tripsplit.domain.model.Despesa
 import kotlinx.coroutines.flow.Flow
 
 interface DespesasRepository {

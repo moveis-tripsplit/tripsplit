@@ -1,7 +1,7 @@
-package com.imd.tripsplit.ui.screens.home.trip.participants
+package com.imd.tripsplit.presentation.screens.home.trip.participants
 
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
 
 data class TripParticipantsUiState(
     val tripId: String = "",

@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,16 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.AddParticipantDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.DeleteParticipantDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.EditParticipantDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.TripParticipantsCard
-import com.imd.tripsplit.ui.screens.home.trip.participants.TripParticipantsAction
-import com.imd.tripsplit.ui.screens.home.trip.participants.TripParticipantsViewModel
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.AddParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.DeleteParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.EditParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.TripParticipantsCard
+import com.imd.tripsplit.presentation.screens.home.trip.participants.TripParticipantsAction
+import com.imd.tripsplit.presentation.screens.home.trip.participants.TripParticipantsViewModel
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +46,7 @@ fun TripDetailsScreen(
     tripId: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TripParticipantsViewModel = viewModel { TripParticipantsViewModel() },
+    viewModel: TripParticipantsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val trip = uiState.trip
@@ -75,6 +75,7 @@ fun TripDetailsScreen(
     // Modal Adicionar Viajante
     if (uiState.isAddModalOpen) {
         AddParticipantDialog(
+            onFindUserByEmail = viewModel::findUserByEmail,
             isCreator = isUserCreator,
             onDismiss = { viewModel.onAction(TripParticipantsAction.CloseAddModal) },
             onConfirm = { participant ->

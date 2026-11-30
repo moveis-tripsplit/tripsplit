@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.navigation
+package com.imd.tripsplit.presentation.navigation
 
 import kotlinx.serialization.Serializable
 

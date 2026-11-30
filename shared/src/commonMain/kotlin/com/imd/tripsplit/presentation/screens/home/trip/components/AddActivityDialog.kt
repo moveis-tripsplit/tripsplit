@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components
+package com.imd.tripsplit.presentation.screens.home.trip.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,13 +37,13 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.domain.activityDateError
-import com.imd.tripsplit.domain.tripDateRange
-import com.imd.tripsplit.ui.screens.home.trip.TripActivity
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
-import com.imd.tripsplit.ui.theme.RadiusLG
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.domain.model.TripActivity
+import com.imd.tripsplit.domain.validation.activityDateError
+import com.imd.tripsplit.domain.validation.tripDateRange
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
+import com.imd.tripsplit.presentation.theme.RadiusLG
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
 import kotlin.random.Random
 
 @Composable

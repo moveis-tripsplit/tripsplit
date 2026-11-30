@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip
+package com.imd.tripsplit.presentation.screens.home.trip
 
 /**
  * Estado imutável completo da tela de Cadastro/Edição de Viagem.

@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.theme
+package com.imd.tripsplit.presentation.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes

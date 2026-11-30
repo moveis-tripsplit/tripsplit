@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.perfil
+package com.imd.tripsplit.presentation.screens.home.perfil
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

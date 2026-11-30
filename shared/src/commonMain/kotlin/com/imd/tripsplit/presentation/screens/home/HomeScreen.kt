@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home
+package com.imd.tripsplit.presentation.screens.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,21 +32,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripFilter
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.components.EmptyState
-import com.imd.tripsplit.ui.components.ErrorState
-import com.imd.tripsplit.ui.components.FilterChipRow
-import com.imd.tripsplit.ui.components.LoadingState
-import com.imd.tripsplit.ui.components.TripCard
-import com.imd.tripsplit.ui.components.TripSplitLogo
-import com.imd.tripsplit.ui.components.TripSummaryDialog
-import com.imd.tripsplit.ui.state.UiState
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.TripSplitTheme
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripFilter
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.components.EmptyState
+import com.imd.tripsplit.presentation.components.ErrorState
+import com.imd.tripsplit.presentation.components.FilterChipRow
+import com.imd.tripsplit.presentation.components.LoadingState
+import com.imd.tripsplit.presentation.components.TripCard
+import com.imd.tripsplit.presentation.components.TripSplitLogo
+import com.imd.tripsplit.presentation.components.TripSummaryDialog
+import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.TripSplitTheme
 
 @Composable
 fun HomeScreen(

@@ -1,3 +1,3 @@
-package com.imd.tripsplit.ui.screens.login.recuperacaosenha
+package com.imd.tripsplit.presentation.screens.login.recuperacaosenha
 
 class ForgetPasswordUiState

@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,8 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.ui.theme.TextSecondary
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.presentation.theme.TextSecondary
 
 @Composable
 fun TripSummaryDialog(

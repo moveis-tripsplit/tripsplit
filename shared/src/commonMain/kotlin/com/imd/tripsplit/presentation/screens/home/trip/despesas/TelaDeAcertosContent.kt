@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.trip.despesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -38,22 +38,22 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.PagamentoDespesa
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.ui.theme.BackgroundDark
-import com.imd.tripsplit.ui.theme.BorderDark
-import com.imd.tripsplit.ui.theme.ErrorDark
-import com.imd.tripsplit.ui.theme.PrimaryDark
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.SpacingXS
-import com.imd.tripsplit.ui.theme.SuccessDark
-import com.imd.tripsplit.ui.theme.SurfaceDark
-import com.imd.tripsplit.ui.theme.TextPrimaryDark
-import com.imd.tripsplit.ui.theme.TextSecondaryDark
-import com.imd.tripsplit.ui.theme.TripSplitTypography
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.PagamentoDespesa
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.presentation.theme.BackgroundDark
+import com.imd.tripsplit.presentation.theme.BorderDark
+import com.imd.tripsplit.presentation.theme.ErrorDark
+import com.imd.tripsplit.presentation.theme.PrimaryDark
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingXS
+import com.imd.tripsplit.presentation.theme.SuccessDark
+import com.imd.tripsplit.presentation.theme.SurfaceDark
+import com.imd.tripsplit.presentation.theme.TextPrimaryDark
+import com.imd.tripsplit.presentation.theme.TextSecondaryDark
+import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToLong

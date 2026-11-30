@@ -1,8 +1,8 @@
 package com.imd.tripsplit.data.storage
 
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.User
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.User
 import kotlinx.serialization.Serializable
 
 @Serializable

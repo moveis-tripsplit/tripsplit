@@ -1,20 +1,20 @@
-package com.imd.tripsplit.ui.screens.home.trip
+package com.imd.tripsplit.presentation.screens.home.trip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.imd.tripsplit.data.DespesasRepository
-import com.imd.tripsplit.data.DespesasRepositoryImpl
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.data.UserRepository
-import com.imd.tripsplit.data.toParticipant
-import com.imd.tripsplit.domain.activityDateError
-import com.imd.tripsplit.domain.tripDateRange
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.model.User
-import com.imd.tripsplit.model.toUiState
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripActivity
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.DespesasRepository
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.domain.repository.UserRepository
+import com.imd.tripsplit.domain.validation.activityDateError
+import com.imd.tripsplit.domain.validation.tripDateRange
+import com.imd.tripsplit.presentation.mapper.toParticipant
+import com.imd.tripsplit.presentation.mapper.toUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,10 +25,10 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class CreateTripViewModel(
+    private val tripRepository: TripRepository,
+    private val userRepository: UserRepository,
+    despesasRepository: DespesasRepository,
     tripId: String? = null,
-    private val tripRepository: TripRepository = TripRepository,
-    private val userRepository: UserRepository = UserRepository,
-    despesasRepository: DespesasRepository = DespesasRepositoryImpl,
 ) : ViewModel() {
     private val editingTrip: Trip? = tripId?.let { tripRepository.getTrip(it) }
 
@@ -114,6 +114,9 @@ class CreateTripViewModel(
     // ------------------------------------------------------------------
     // Participantes
     // ------------------------------------------------------------------
+
+    /** Procura um usuário cadastrado pelo e-mail (usado pelo diálogo de adicionar viajante). */
+    fun findUserByEmail(email: String): User? = tripRepository.findUserByEmail(email)
 
     fun onDismissAddParticipant() {
         if (!_uiState.value.isSavingParticipant) onAction(CreateTripAction.CloseAddParticipantModal)

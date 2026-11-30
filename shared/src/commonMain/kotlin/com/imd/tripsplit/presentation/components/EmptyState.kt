@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.ui.theme.Spacing2XL
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.Spacing2XL
+import com.imd.tripsplit.presentation.theme.SpacingSM
 
 @Composable
 fun EmptyState(

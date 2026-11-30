@@ -1,12 +1,13 @@
-package com.imd.tripsplit.data
+package com.imd.tripsplit.data.repository
 
-import com.imd.tripsplit.model.Despesa
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.repository.DespesasRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
-object DespesasRepositoryImpl : DespesasRepository {
+class DespesasRepositoryImpl : DespesasRepository {
     private val despesas = MutableStateFlow<List<Despesa>>(emptyList())
 
     override fun observarDespesas(tripId: String): Flow<List<Despesa>> {

@@ -1,12 +1,14 @@
-package com.imd.tripsplit.data
+package com.imd.tripsplit.data.repository
 
-import com.imd.tripsplit.model.User
+import com.imd.tripsplit.data.local.LocalDataManager
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.UserRepository
 import kotlinx.coroutines.flow.StateFlow
 
-object UserRepository {
-    val currentUser: StateFlow<User?> = LocalDataManager.currentUser
+class UserRepositoryImpl : UserRepository {
+    override val currentUser: StateFlow<User?> = LocalDataManager.currentUser
 
-    fun register(
+    override fun register(
         name: String,
         email: String,
         password: String,
@@ -23,16 +25,16 @@ object UserRepository {
         return LocalDataManager.registerUser(user)
     }
 
-    fun login(
+    override fun login(
         email: String,
         password: String
     ): Result<User> {
         return LocalDataManager.login(email = email, password = password)
     }
 
-    fun logout() {
+    override fun logout() {
         LocalDataManager.logout()
     }
 
-    fun isLoggedIn(): Boolean = currentUser.value != null
+    override fun isLoggedIn(): Boolean = currentUser.value != null
 }

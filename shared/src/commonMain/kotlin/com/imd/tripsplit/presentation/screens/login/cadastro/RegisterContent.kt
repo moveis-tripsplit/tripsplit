@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.login.cadastro
+package com.imd.tripsplit.presentation.screens.login.cadastro
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -51,15 +51,15 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.ui.components.TripSplitIcons
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.RadiusXL
-import com.imd.tripsplit.ui.theme.Spacing2XL
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.SpacingXL
-import com.imd.tripsplit.ui.theme.SpacingXS
+import com.imd.tripsplit.presentation.components.TripSplitIcons
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.RadiusXL
+import com.imd.tripsplit.presentation.theme.Spacing2XL
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingXL
+import com.imd.tripsplit.presentation.theme.SpacingXS
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn

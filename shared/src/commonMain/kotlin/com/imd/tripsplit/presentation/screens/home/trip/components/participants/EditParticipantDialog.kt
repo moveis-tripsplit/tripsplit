@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.home.trip.components.participants
+package com.imd.tripsplit.presentation.screens.home.trip.components.participants
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,10 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
-import com.imd.tripsplit.ui.theme.RadiusLG
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
+import com.imd.tripsplit.presentation.theme.RadiusLG
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
 
 @Composable
 fun EditParticipantDialog(

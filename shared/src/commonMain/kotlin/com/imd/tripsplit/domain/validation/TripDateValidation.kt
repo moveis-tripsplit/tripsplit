@@ -1,4 +1,4 @@
-package com.imd.tripsplit.domain
+package com.imd.tripsplit.domain.validation
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

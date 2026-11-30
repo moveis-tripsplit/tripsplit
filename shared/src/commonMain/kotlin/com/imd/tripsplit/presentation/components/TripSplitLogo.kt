@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.components
+package com.imd.tripsplit.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.imd.tripsplit.ui.theme.BlueOcean
-import com.imd.tripsplit.ui.theme.GreenTravel
+import com.imd.tripsplit.presentation.theme.BlueOcean
+import com.imd.tripsplit.presentation.theme.GreenTravel
 
 // ==========================================
 // ✈️ TripSplit Logo Oficial em Vetor

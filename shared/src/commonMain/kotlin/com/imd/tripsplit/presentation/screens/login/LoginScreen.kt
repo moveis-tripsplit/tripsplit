@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.screens.login
+package com.imd.tripsplit.presentation.screens.login
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -52,18 +52,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.imd.tripsplit.ui.components.TripSplitIcons
-import com.imd.tripsplit.ui.components.TripSplitLogo
-import com.imd.tripsplit.ui.theme.RadiusMD
-import com.imd.tripsplit.ui.theme.RadiusXL
-import com.imd.tripsplit.ui.theme.Spacing2XL
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingMD
-import com.imd.tripsplit.ui.theme.SpacingSM
-import com.imd.tripsplit.ui.theme.SpacingXL
-import com.imd.tripsplit.ui.theme.SpacingXS
-import com.imd.tripsplit.ui.theme.TripSplitTheme
+import com.imd.tripsplit.presentation.components.TripSplitIcons
+import com.imd.tripsplit.presentation.components.TripSplitLogo
+import com.imd.tripsplit.presentation.theme.RadiusMD
+import com.imd.tripsplit.presentation.theme.RadiusXL
+import com.imd.tripsplit.presentation.theme.Spacing2XL
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingMD
+import com.imd.tripsplit.presentation.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingXL
+import com.imd.tripsplit.presentation.theme.SpacingXS
+import com.imd.tripsplit.presentation.theme.TripSplitTheme
+import org.koin.compose.viewmodel.koinViewModel
 
 // ====================================================
 // 📱 Tela de Login - TripSplit
@@ -72,7 +72,7 @@ import com.imd.tripsplit.ui.theme.TripSplitTheme
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = viewModel { LoginViewModel() },
+    viewModel: LoginViewModel = koinViewModel(),
     onLoginSuccess: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {}

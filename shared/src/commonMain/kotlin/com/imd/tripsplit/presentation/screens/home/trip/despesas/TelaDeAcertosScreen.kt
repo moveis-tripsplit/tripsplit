@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.trip.despesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,8 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imd.tripsplit.ui.theme.BackgroundLight
-import com.imd.tripsplit.ui.theme.TextPrimaryDark
+import com.imd.tripsplit.presentation.theme.BackgroundLight
+import com.imd.tripsplit.presentation.theme.TextPrimaryDark
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

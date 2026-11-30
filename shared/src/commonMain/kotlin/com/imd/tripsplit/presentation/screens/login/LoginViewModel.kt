@@ -1,14 +1,14 @@
-package com.imd.tripsplit.ui.screens.login
+package com.imd.tripsplit.presentation.screens.login
 
 import androidx.lifecycle.ViewModel
-import com.imd.tripsplit.data.UserRepository
+import com.imd.tripsplit.domain.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class LoginViewModel(
-    private val repository: UserRepository = UserRepository,
+    private val repository: UserRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()

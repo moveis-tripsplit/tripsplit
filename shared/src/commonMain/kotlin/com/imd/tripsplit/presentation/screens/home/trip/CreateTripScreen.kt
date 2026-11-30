@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.trip
+package com.imd.tripsplit.presentation.screens.home.trip
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imd.tripsplit.ui.screens.home.trip.components.AddActivityDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.AddParticipantDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.DeleteParticipantDialog
-import com.imd.tripsplit.ui.screens.home.trip.components.participants.EditParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.AddActivityDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.AddParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.DeleteParticipantDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.participants.EditParticipantDialog
 
 @Composable
 fun CreateTripScreen(
@@ -141,6 +141,7 @@ fun CreateTripScreen(
     // (as regras de permissão são aplicadas pelo ViewModel, que nunca abre o modal sem permissão)
     if (state.showAddParticipantModal) {
         AddParticipantDialog(
+            onFindUserByEmail = viewModel::findUserByEmail,
             isCreator = screenState.isUserCreator,
             onDismiss = viewModel::onDismissAddParticipant,
             onConfirm = viewModel::addParticipant,

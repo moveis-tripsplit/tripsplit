@@ -1,11 +1,11 @@
 
-package com.imd.tripsplit.data
+package com.imd.tripsplit.data.local
 
 import com.imd.tripsplit.data.storage.AppDatabaseData
 import com.imd.tripsplit.data.storage.PlatformStorage
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.User
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -293,16 +293,16 @@ object LocalDataManager {
         }
     }
 
-    fun getTripParticipants(tripId: String): List<com.imd.tripsplit.model.Participant> {
+    fun getTripParticipants(tripId: String): List<com.imd.tripsplit.domain.model.Participant> {
         return getTrip(tripId)?.participants ?: emptyList()
     }
 
     fun addParticipantToTrip(
         tripId: String,
-        participant: com.imd.tripsplit.model.Participant,
+        participant: com.imd.tripsplit.domain.model.Participant,
         requesterUserId: String? = null,
         requesterEmail: String? = null,
-    ): Result<com.imd.tripsplit.model.Participant> {
+    ): Result<com.imd.tripsplit.domain.model.Participant> {
         val trip =
             getTrip(tripId)
                 ?: return Result.failure(
@@ -316,7 +316,7 @@ object LocalDataManager {
             requesterEmail ?: _currentUser.value?.email
 
         val authValidation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateAddition(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateAddition(
                 trip = trip,
                 newParticipant = participant,
                 requesterUserId = effectiveRequesterId,
@@ -332,7 +332,7 @@ object LocalDataManager {
 
         // Validação de dados cadastrais
         val dataValidation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateParticipantData(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateParticipantData(
                 name = participant.name,
                 email = participant.email,
                 hasAccount = participant.hasAccount
@@ -383,10 +383,10 @@ object LocalDataManager {
 
     fun updateParticipantInTrip(
         tripId: String,
-        updated: com.imd.tripsplit.model.Participant,
+        updated: com.imd.tripsplit.domain.model.Participant,
         requesterUserId: String? = null,
         requesterEmail: String? = null,
-    ): Result<com.imd.tripsplit.model.Participant> {
+    ): Result<com.imd.tripsplit.domain.model.Participant> {
         val trip =
             getTrip(tripId)
                 ?: return Result.failure(
@@ -400,7 +400,7 @@ object LocalDataManager {
             requesterEmail ?: _currentUser.value?.email
 
         val editValidation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateEdition(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateEdition(
                 trip = trip,
                 targetParticipantId = updated.id,
                 requesterUserId = effectiveRequesterId,
@@ -416,7 +416,7 @@ object LocalDataManager {
 
         // Validação de dados cadastrais
         val dataValidation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateParticipantData(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateParticipantData(
                 name = updated.name,
                 email = updated.email,
                 hasAccount = updated.hasAccount
@@ -431,7 +431,7 @@ object LocalDataManager {
 
         // Validação de alteração de papel
         val roleValidation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateRoleChange(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateRoleChange(
                 trip = trip,
                 participantId = updated.id,
                 newRoleIsOrganizer = updated.isOrganizer,
@@ -478,7 +478,7 @@ object LocalDataManager {
             requesterEmail ?: _currentUser.value?.email
 
         val validation =
-            com.imd.tripsplit.domain.TripParticipantValidator.validateDeletion(
+            com.imd.tripsplit.domain.validation.TripParticipantValidator.validateDeletion(
                 trip = trip,
                 participantId = participantId,
                 requesterUserId = effectiveRequesterId,

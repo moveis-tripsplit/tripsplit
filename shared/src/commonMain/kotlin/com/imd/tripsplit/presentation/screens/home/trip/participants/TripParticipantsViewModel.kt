@@ -1,14 +1,15 @@
-package com.imd.tripsplit.ui.screens.home.trip.participants
+package com.imd.tripsplit.presentation.screens.home.trip.participants
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.data.toParticipant
-import com.imd.tripsplit.data.toTripParticipant
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.User
-import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.domain.repository.UserRepository
+import com.imd.tripsplit.presentation.mapper.toParticipant
+import com.imd.tripsplit.presentation.mapper.toTripParticipant
+import com.imd.tripsplit.presentation.screens.home.trip.TripParticipant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,14 +18,15 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class TripParticipantsViewModel(
-    private val repository: TripRepository = TripRepository,
+    private val repository: TripRepository,
+    private val userRepository: UserRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TripParticipantsUiState())
     val uiState: StateFlow<TripParticipantsUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            com.imd.tripsplit.data.LocalDataManager.currentUser.collect { user ->
+            userRepository.currentUser.collect { user ->
                 _uiState.update { it.withAccess(it.trip, user) }
             }
         }
@@ -41,12 +43,15 @@ class TripParticipantsViewModel(
             isUserOrganizer = trip != null && trip.isUserOrganizer(user?.id, user?.email),
         )
 
+    /** Procura um usuário cadastrado pelo e-mail (usado pelo diálogo de adicionar viajante). */
+    fun findUserByEmail(email: String): User? = repository.findUserByEmail(email)
+
     fun onAction(action: TripParticipantsAction) {
         when (action) {
             is TripParticipantsAction.Load -> load(action.tripId)
             is TripParticipantsAction.OpenAddModal -> {
                 val trip = repository.getTrip(_uiState.value.tripId)
-                val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+                val currentUser = userRepository.currentUser.value
                 if (trip != null && currentUser != null && !trip.isUserCreator(currentUser.id, currentUser.email)) {
                     _uiState.update { it.copy(errorMessage = "Apenas o criador da viagem pode adicionar participantes.") }
                 } else {
@@ -56,7 +61,7 @@ class TripParticipantsViewModel(
             is TripParticipantsAction.CloseAddModal -> _uiState.update { it.copy(isAddModalOpen = false) }
             is TripParticipantsAction.OpenEditModal -> {
                 val trip = repository.getTrip(_uiState.value.tripId)
-                val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+                val currentUser = userRepository.currentUser.value
                 if (trip != null && currentUser != null && !trip.isUserOrganizer(currentUser.id, currentUser.email)) {
                     _uiState.update { it.copy(errorMessage = "Participantes não têm permissão para editar participantes. Apenas organizadores têm essa permissão.") }
                 } else {
@@ -66,7 +71,7 @@ class TripParticipantsViewModel(
             is TripParticipantsAction.CloseEditModal -> _uiState.update { it.copy(editingParticipant = null) }
             is TripParticipantsAction.OpenDeleteConfirmation -> {
                 val trip = repository.getTrip(_uiState.value.tripId)
-                val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+                val currentUser = userRepository.currentUser.value
                 if (trip != null && currentUser != null && !trip.isUserOrganizer(currentUser.id, currentUser.email)) {
                     _uiState.update { it.copy(errorMessage = "Apenas organizadores podem excluir participantes da viagem.") }
                 } else if (action.participant.isCreator || (trip != null && trip.isCreator(action.participant.toParticipant()))) {
@@ -101,7 +106,7 @@ class TripParticipantsViewModel(
                     tripId = tripId,
                     participants = currentParticipants,
                     isLoading = false,
-                ).withAccess(trip, com.imd.tripsplit.data.LocalDataManager.currentUser.value)
+                ).withAccess(trip, userRepository.currentUser.value)
         }
 
         viewModelScope.launch {
@@ -124,7 +129,7 @@ class TripParticipantsViewModel(
     private fun addParticipant(action: TripParticipantsAction.AddParticipant) {
         val tripId = _uiState.value.tripId
         val trip = repository.getTrip(tripId)
-        val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+        val currentUser = userRepository.currentUser.value
         val isCreator = trip?.isUserCreator(currentUser?.id, currentUser?.email) == true
 
         if (!isCreator && currentUser != null) {
@@ -187,7 +192,7 @@ class TripParticipantsViewModel(
     private fun updateParticipant(participant: TripParticipant) {
         val tripId = _uiState.value.tripId
         val trip = repository.getTrip(tripId)
-        val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+        val currentUser = userRepository.currentUser.value
         val isCreator = participant.isCreator || (trip != null && trip.isCreator(participant.toParticipant()))
 
         if (isCreator && !participant.isOrganizer) {
@@ -262,7 +267,7 @@ class TripParticipantsViewModel(
     ) {
         val tripId = _uiState.value.tripId
         val trip = repository.getTrip(tripId)
-        val currentUser = com.imd.tripsplit.data.LocalDataManager.currentUser.value
+        val currentUser = userRepository.currentUser.value
         val target = trip?.participants?.find { it.id == participantId }
 
         if (target != null && trip.isCreator(target)) {

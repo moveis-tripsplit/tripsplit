@@ -1,11 +1,10 @@
-package com.imd.tripsplit.ui.screens.home.trip.despesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.imd.tripsplit.data.DespesasRepository
-import com.imd.tripsplit.data.DespesasRepositoryImpl
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.model.Despesa
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.repository.DespesasRepository
+import com.imd.tripsplit.domain.repository.TripRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,8 +15,8 @@ import kotlinx.coroutines.launch
 class TelaDeAcertosViewModel(
     private val tripId: String,
     private val despesaId: String,
-    private val despesasRepository: DespesasRepository = DespesasRepositoryImpl,
-    tripRepository: TripRepository = TripRepository,
+    private val despesasRepository: DespesasRepository,
+    tripRepository: TripRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TelaDeAcertosUiState())
     val uiState: StateFlow<TelaDeAcertosUiState> = _uiState.asStateFlow()

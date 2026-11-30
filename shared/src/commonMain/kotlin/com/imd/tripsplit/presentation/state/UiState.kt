@@ -1,4 +1,4 @@
-package com.imd.tripsplit.ui.state
+package com.imd.tripsplit.presentation.state
 
 /**
  * Os quatro estados possíveis de uma tela que carrega dados.

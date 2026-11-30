@@ -1,7 +1,7 @@
-package com.imd.tripsplit.ui.screens.login.cadastro
+package com.imd.tripsplit.presentation.screens.login.cadastro
 
 import androidx.lifecycle.ViewModel
-import com.imd.tripsplit.data.UserRepository
+import com.imd.tripsplit.domain.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
 class RegisterViewModel(
-    private val repository: UserRepository = UserRepository,
+    private val repository: UserRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()

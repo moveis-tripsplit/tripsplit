@@ -1,5 +1,5 @@
 
-package com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.imd.tripsplit.ui.theme.SpacingLG
-import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.presentation.theme.SpacingLG
+import com.imd.tripsplit.presentation.theme.SpacingSM
 
 @Composable
 fun ResumoFinanceiro(

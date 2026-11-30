@@ -1,7 +1,7 @@
-package com.imd.tripsplit.ui.screens.home.trip.despesas
+package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
-import com.imd.tripsplit.model.Despesa
-import com.imd.tripsplit.model.Participant
+import com.imd.tripsplit.domain.model.Despesa
+import com.imd.tripsplit.domain.model.Participant
 
 /**
  * Estado imutável da tela de acertos de uma despesa.

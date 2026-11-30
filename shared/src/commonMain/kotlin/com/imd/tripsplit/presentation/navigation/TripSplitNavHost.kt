@@ -1,28 +1,29 @@
-package com.imd.tripsplit.navigation
+package com.imd.tripsplit.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import com.imd.tripsplit.presentation.trip.expenses.TelaDeDespesasScreen
-import com.imd.tripsplit.ui.screens.home.HomeScreen
-import com.imd.tripsplit.ui.screens.home.HomeViewModel
-import com.imd.tripsplit.ui.screens.home.perfil.PerfilScreen
-import com.imd.tripsplit.ui.screens.home.perfil.PerfilViewModel
-import com.imd.tripsplit.ui.screens.home.trip.CreateTripScreen
-import com.imd.tripsplit.ui.screens.home.trip.CreateTripViewModel
-import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeAcertosScreen
-import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeAcertosViewModel
-import com.imd.tripsplit.ui.screens.home.trip.despesas.TelaDeDespesasViewModel
-import com.imd.tripsplit.ui.screens.login.LoginScreen
-import com.imd.tripsplit.ui.screens.login.LoginViewModel
-import com.imd.tripsplit.ui.screens.login.cadastro.RegisterScreen
-import com.imd.tripsplit.ui.screens.login.cadastro.RegisterViewModel
+import com.imd.tripsplit.presentation.screens.home.HomeScreen
+import com.imd.tripsplit.presentation.screens.home.HomeViewModel
+import com.imd.tripsplit.presentation.screens.home.perfil.PerfilScreen
+import com.imd.tripsplit.presentation.screens.home.perfil.PerfilViewModel
+import com.imd.tripsplit.presentation.screens.home.trip.CreateTripScreen
+import com.imd.tripsplit.presentation.screens.home.trip.CreateTripViewModel
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.TelaDeAcertosScreen
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.TelaDeAcertosViewModel
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.TelaDeDespesasScreen
+import com.imd.tripsplit.presentation.screens.home.trip.despesas.TelaDeDespesasViewModel
+import com.imd.tripsplit.presentation.screens.login.LoginScreen
+import com.imd.tripsplit.presentation.screens.login.LoginViewModel
+import com.imd.tripsplit.presentation.screens.login.cadastro.RegisterScreen
+import com.imd.tripsplit.presentation.screens.login.cadastro.RegisterViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TripSplitNavHost(
@@ -37,7 +38,7 @@ fun TripSplitNavHost(
         // LOGIN
         composable<Route.Login> {
             LoginScreen(
-                viewModel = viewModel { LoginViewModel() },
+                viewModel = koinViewModel<LoginViewModel>(),
                 onLoginSuccess = {
                     navController.navigate(Route.Home) {
                         popUpTo<Route.Login> {
@@ -55,7 +56,7 @@ fun TripSplitNavHost(
         // PERFIL
         composable<Route.Perfil> {
             PerfilScreen(
-                viewModel = viewModel { PerfilViewModel() },
+                viewModel = koinViewModel<PerfilViewModel>(),
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -73,7 +74,7 @@ fun TripSplitNavHost(
         // CADASTRO
         composable<Route.Register> {
             RegisterScreen(
-                viewModel = viewModel { RegisterViewModel() },
+                viewModel = koinViewModel<RegisterViewModel>(),
                 onRegisterSuccess = {
                     navController.navigate(Route.Home) {
                         popUpTo<Route.Login> {
@@ -91,7 +92,7 @@ fun TripSplitNavHost(
         // HOME
         composable<Route.Home> {
             HomeScreen(
-                viewModel = viewModel { HomeViewModel() },
+                viewModel = koinViewModel<HomeViewModel>(),
                 onNavigateToTripEdit = { tripId ->
                     navController.navigate(
                         Route.TripDetail(tripId = tripId)
@@ -119,7 +120,7 @@ fun TripSplitNavHost(
             val args = entry.toRoute<Route.TripDetail>()
 
             CreateTripScreen(
-                viewModel = viewModel { CreateTripViewModel(tripId = args.tripId) },
+                viewModel = koinViewModel<CreateTripViewModel> { parametersOf(args.tripId) },
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -137,7 +138,7 @@ fun TripSplitNavHost(
         // NOVA VIAGEM
         composable<Route.NewTrip> {
             CreateTripScreen(
-                viewModel = viewModel { CreateTripViewModel() },
+                viewModel = koinViewModel<CreateTripViewModel>(),
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -153,7 +154,7 @@ fun TripSplitNavHost(
             val args = entry.toRoute<Route.TripExpenses>()
 
             TelaDeDespesasScreen(
-                viewModel = viewModel { TelaDeDespesasViewModel(tripId = args.tripId) },
+                viewModel = koinViewModel<TelaDeDespesasViewModel> { parametersOf(args.tripId) },
                 onVoltar = {
                     navController.popBackStack()
                 },
@@ -178,11 +179,8 @@ fun TripSplitNavHost(
 
             TelaDeAcertosScreen(
                 viewModel =
-                    viewModel {
-                        TelaDeAcertosViewModel(
-                            tripId = args.tripId,
-                            despesaId = args.despesaId,
-                        )
+                    koinViewModel<TelaDeAcertosViewModel> {
+                        parametersOf(args.tripId, args.despesaId)
                     },
                 onVoltar = {
                     navController.popBackStack()

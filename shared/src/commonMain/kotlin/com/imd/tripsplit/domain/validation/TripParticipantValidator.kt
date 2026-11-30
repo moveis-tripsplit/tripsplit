@@ -1,7 +1,7 @@
-package com.imd.tripsplit.domain
+package com.imd.tripsplit.domain.validation
 
-import com.imd.tripsplit.model.Participant
-import com.imd.tripsplit.model.Trip
+import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.Trip
 
 object TripParticipantValidator {
     /**

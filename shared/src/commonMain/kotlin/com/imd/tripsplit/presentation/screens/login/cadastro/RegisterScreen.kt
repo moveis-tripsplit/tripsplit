@@ -1,15 +1,15 @@
-package com.imd.tripsplit.ui.screens.login.cadastro
+package com.imd.tripsplit.presentation.screens.login.cadastro
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun RegisterScreen(
     modifier: Modifier = Modifier,
-    viewModel: RegisterViewModel = viewModel { RegisterViewModel() },
+    viewModel: RegisterViewModel = koinViewModel(),
     onRegisterSuccess: () -> Unit = {},
     onLoginClick: () -> Unit = {},
 ) {
