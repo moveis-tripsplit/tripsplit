@@ -22,9 +22,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
@@ -33,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.model.TripFilter
 import com.imd.tripsplit.model.TripStatus
@@ -45,27 +43,44 @@ import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    trips: List<Trip>,
-    selectedFilter: TripFilter,
-    onFilterSelected: (TripFilter) -> Unit,
+    viewModel: HomeViewModel,
     onNavigateToTripEdit: (tripId: String) -> Unit,
     onCreateTripClick: () -> Unit,
     onPerfilClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var summaryTrip by remember { mutableStateOf<Trip?>(null) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val filteredTrips =
-        when (selectedFilter) {
-            TripFilter.ALL -> trips
-            TripFilter.ONGOING -> trips.filter { it.status == TripStatus.ONGOING }
-            TripFilter.UPCOMING -> trips.filter { it.status == TripStatus.UPCOMING }
-            TripFilter.FINISHED -> trips.filter { it.status == TripStatus.FINISHED }
-        }
+    HomeContent(
+        trips = state.filteredTrips,
+        selectedFilter = state.selectedFilter,
+        summaryTrip = state.summaryTrip,
+        onFilterSelected = viewModel::onFilterSelected,
+        onShowTripSummary = viewModel::onShowTripSummary,
+        onDismissTripSummary = viewModel::onDismissTripSummary,
+        onNavigateToTripEdit = onNavigateToTripEdit,
+        onCreateTripClick = onCreateTripClick,
+        onPerfilClick = onPerfilClick,
+        modifier = modifier,
+    )
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeContent(
+    trips: List<Trip>,
+    selectedFilter: TripFilter,
+    summaryTrip: Trip?,
+    onFilterSelected: (TripFilter) -> Unit,
+    onShowTripSummary: (Trip) -> Unit,
+    onDismissTripSummary: () -> Unit,
+    onNavigateToTripEdit: (tripId: String) -> Unit,
+    onCreateTripClick: () -> Unit,
+    onPerfilClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     val appTitle =
         buildAnnotatedString {
@@ -144,7 +159,7 @@ fun HomeScreen(
                     onSelected = onFilterSelected,
                     modifier = Modifier.fillMaxWidth().padding(top = SpacingSM),
                 )
-                if (filteredTrips.isEmpty()) {
+                if (trips.isEmpty()) {
                     EmptyState(
                         title = "Nenhuma viagem encontrada",
                         message = "Você ainda não possui viagens nesta categoria.",
@@ -158,13 +173,13 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(SpacingMD),
                         contentPadding = PaddingValues(bottom = 88.dp),
                     ) {
-                        items(filteredTrips, key = { it.id }) { trip ->
+                        items(trips, key = { it.id }) { trip ->
                             TripCard(
                                 trip = trip,
                                 onClick = {
                                     if (trip.status == TripStatus.FINISHED) {
                                         // Abre o resumo em tela sobreposta (Diálogo)
-                                        summaryTrip = trip
+                                        onShowTripSummary(trip)
                                     } else {
                                         // Redireciona para a página de edição/detalhes da viagem em andamento/futura
                                         onNavigateToTripEdit(trip.id)
@@ -181,7 +196,7 @@ fun HomeScreen(
     summaryTrip?.let { trip ->
         TripSummaryDialog(
             trip = trip,
-            onDismiss = { summaryTrip = null },
+            onDismiss = onDismissTripSummary,
         )
     }
 }
