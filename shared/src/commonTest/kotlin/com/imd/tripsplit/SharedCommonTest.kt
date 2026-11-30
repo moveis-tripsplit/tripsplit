@@ -1,10 +1,12 @@
 package com.imd.tripsplit
 
-import com.imd.tripsplit.data.TripRepository
-import com.imd.tripsplit.data.UserRepository
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.screens.login.cadastro.RegisterUiState
+import com.imd.tripsplit.data.repository.TripRepositoryImpl
+import com.imd.tripsplit.data.repository.UserRepositoryImpl
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.domain.repository.TripRepository
+import com.imd.tripsplit.domain.repository.UserRepository
+import com.imd.tripsplit.presentation.screens.login.cadastro.RegisterUiState
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,6 +16,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SharedCommonTest {
+    private val userRepository: UserRepository = UserRepositoryImpl()
+    private val tripRepository: TripRepository = TripRepositoryImpl()
+
     @Test
     fun testUserRegistrationAndLogin() {
         val email = "teste_${kotlin.random.Random.nextInt(10000, 99999)}@tripsplit.com"
@@ -21,7 +26,7 @@ class SharedCommonTest {
 
         // 1. Cadastrar usuário
         val registerResult =
-            UserRepository.register(
+            userRepository.register(
                 name = "Viajante Teste",
                 email = email,
                 password = password,
@@ -34,7 +39,7 @@ class SharedCommonTest {
 
         // 2. Não permitir duplicidade de email
         val duplicateResult =
-            UserRepository.register(
+            userRepository.register(
                 name = "Outro Nome",
                 email = email,
                 password = "outrasenha",
@@ -43,17 +48,17 @@ class SharedCommonTest {
         assertTrue(duplicateResult.isFailure, "Não deve permitir e-mails duplicados.")
 
         // 3. Fazer logout
-        UserRepository.logout()
-        assertNull(UserRepository.currentUser.value)
+        userRepository.logout()
+        assertNull(userRepository.currentUser.value)
 
         // 4. Tentar login com senha errada
-        val wrongPasswordResult = UserRepository.login(email, "senhaErrada")
+        val wrongPasswordResult = userRepository.login(email, "senhaErrada")
         assertTrue(wrongPasswordResult.isFailure, "Senha incorreta deve falhar.")
 
         // 5. Fazer login com credenciais corretas
-        val loginResult = UserRepository.login(email, password)
+        val loginResult = userRepository.login(email, password)
         assertTrue(loginResult.isSuccess, "Login com dados corretos deve ter sucesso.")
-        assertEquals(registeredUser.id, UserRepository.currentUser.value?.id)
+        assertEquals(registeredUser.id, userRepository.currentUser.value?.id)
 
         // 6. Cadastrar viagem associada ao usuário
         val tripId = "trip-${kotlin.random.Random.nextInt(1000, 9999)}"
@@ -69,15 +74,15 @@ class SharedCommonTest {
                 startDate = "2026-12-01",
                 endDate = "2026-12-07",
             )
-        TripRepository.addTrip(trip)
+        tripRepository.addTrip(trip)
 
-        val retrievedTrip = TripRepository.getTrip(tripId)
+        val retrievedTrip = tripRepository.getTrip(tripId)
         assertNotNull(retrievedTrip)
         assertEquals("Viagem para Fernando de Noronha", retrievedTrip.title)
         assertEquals(registeredUser.id, retrievedTrip.userId)
 
         // 7. Viagem aparece na lista do usuário
-        val userTrips = TripRepository.getTripsForCurrentUser()
+        val userTrips = tripRepository.getTripsForCurrentUser()
         assertTrue(userTrips.any { it.id == tripId }, "A viagem cadastrada deve estar na lista do usuário.")
     }
 

@@ -1,11 +1,11 @@
 package com.imd.tripsplit
 
-import com.imd.tripsplit.model.Trip
-import com.imd.tripsplit.model.TripFilter
-import com.imd.tripsplit.model.TripStatus
-import com.imd.tripsplit.ui.screens.home.filteredBy
-import com.imd.tripsplit.ui.state.UiState
-import com.imd.tripsplit.ui.state.toUiState
+import com.imd.tripsplit.domain.model.Trip
+import com.imd.tripsplit.domain.model.TripFilter
+import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.screens.home.filteredBy
+import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.state.toUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
