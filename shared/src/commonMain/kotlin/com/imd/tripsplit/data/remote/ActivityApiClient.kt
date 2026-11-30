@@ -17,7 +17,7 @@ import kotlinx.coroutines.CancellationException
 
 class ActivityApiClient(
     private val client: HttpClient = HttpClientFactory.create(),
-    private val baseUrl: String = "https://api.tripsplit.com",
+    private val baseUrl: String = backendBaseUrl,
 ) {
     suspend fun getActivities(tripId: String): Result<List<ActivityResponseDto>> {
         return try {

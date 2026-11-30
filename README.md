@@ -990,6 +990,42 @@ No Windows PowerShell:
 
 ### 14.4 Executar por plataforma
 
+**Backend (módulo `:server`)**
+
+O aplicativo busca as viagens no backend Kotlin + Ktor que fica no módulo
+`server/`. Suba o servidor antes de abrir o app:
+
+``` powershell
+.\gradlew.bat :server:run
+```
+
+O servidor escuta em `http://localhost:8080` (ou na porta definida na
+variável de ambiente `PORT`) e já começa com viagens de exemplo, mantidas em
+memória. Rotas principais:
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/v1/trips` | Lista as viagens |
+| GET | `/api/v1/trips/{tripId}` | Busca uma viagem |
+| PUT | `/api/v1/trips/{tripId}` | Cria ou atualiza uma viagem |
+| GET/POST | `/api/v1/trips/{tripId}/participants` | Lista ou adiciona participantes |
+| PUT/DELETE | `/api/v1/trips/{tripId}/participants/{id}` | Edita ou remove um participante |
+| GET/POST | `/api/v1/trips/{tripId}/activities` | Lista ou adiciona atividades |
+| PUT/DELETE | `/api/v1/trips/{tripId}/activities/{id}` | Edita ou remove uma atividade |
+
+O endereço do backend é declarado por plataforma em
+`shared/src/*Main/kotlin/com/imd/tripsplit/data/remote/BackendConfig.*.kt`:
+
+| Plataforma | Endereço |
+|---|---|
+| Android (emulador) | `http://10.0.2.2:8080` (o computador que roda o emulador) |
+| Desktop | `http://localhost:8080`, ou o valor da variável `TRIPSPLIT_BACKEND_URL` |
+| iOS (simulador) | `http://localhost:8080` |
+
+Em um celular Android físico, troque o endereço em
+`BackendConfig.android.kt` pelo IP do computador na rede local e inclua esse
+IP em `androidApp/src/main/res/xml/network_security_config.xml`.
+
 Comandos registrados para as configurações do projeto:
 
 **Android**
