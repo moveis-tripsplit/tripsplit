@@ -39,6 +39,7 @@ import com.imd.tripsplit.presentation.components.EmptyState
 import com.imd.tripsplit.presentation.components.ErrorState
 import com.imd.tripsplit.presentation.components.FilterChipRow
 import com.imd.tripsplit.presentation.components.LoadingState
+import com.imd.tripsplit.presentation.components.NetworkWarning
 import com.imd.tripsplit.presentation.components.TripCard
 import com.imd.tripsplit.presentation.components.TripSplitLogo
 import com.imd.tripsplit.presentation.components.TripSummaryDialog
@@ -62,6 +63,7 @@ fun HomeScreen(
         viagens = state.viagens,
         selectedFilter = state.selectedFilter,
         summaryTrip = state.summaryTrip,
+        avisoDeRede = state.avisoDeRede,
         onFilterSelected = viewModel::onFilterSelected,
         onShowTripSummary = viewModel::onShowTripSummary,
         onDismissTripSummary = viewModel::onDismissTripSummary,
@@ -87,6 +89,7 @@ fun HomeContent(
     onCreateTripClick: () -> Unit,
     onPerfilClick: () -> Unit,
     modifier: Modifier = Modifier,
+    avisoDeRede: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val appTitle =
@@ -161,6 +164,14 @@ fun HomeContent(
                         .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(SpacingLG),
             ) {
+                avisoDeRede?.let { aviso ->
+                    NetworkWarning(
+                        message = aviso,
+                        onRetry = onRetry,
+                        modifier = Modifier.padding(top = SpacingSM),
+                    )
+                }
+
                 // Uma composição por estado; sem `else`, um novo estado em UiState
                 // faz este `when` deixar de compilar até ser tratado aqui.
                 when (viagens) {
@@ -269,7 +280,10 @@ private fun TripList(
 // ====================================================
 
 @Composable
-private fun HomeContentPreview(viagens: UiState<List<Trip>>) {
+private fun HomeContentPreview(
+    viagens: UiState<List<Trip>>,
+    avisoDeRede: String? = null,
+) {
     TripSplitTheme {
         HomeContent(
             viagens = viagens,
@@ -282,6 +296,7 @@ private fun HomeContentPreview(viagens: UiState<List<Trip>>) {
             onNavigateToTripEdit = {},
             onCreateTripClick = {},
             onPerfilClick = {},
+            avisoDeRede = avisoDeRede,
         )
     }
 }
@@ -316,6 +331,29 @@ fun HomeSucessoPreview() {
                 ),
             ),
         ),
+    )
+}
+
+@Preview
+@Composable
+fun HomeSemConexaoComDadosLocaisPreview() {
+    HomeContentPreview(
+        viagens =
+            UiState.Sucesso(
+                listOf(
+                    Trip(
+                        id = "preview-2",
+                        title = "Chapada Diamantina",
+                        destination = "Lençóis",
+                        status = TripStatus.UPCOMING,
+                        totalAmount = 2400.0,
+                        myBalance = 0.0,
+                        startDate = "10/07/2027",
+                        endDate = "15/07/2027",
+                    ),
+                ),
+            ),
+        avisoDeRede = "Sem conexão com o servidor. Verifique sua internet e se o backend está no ar.",
     )
 }
 

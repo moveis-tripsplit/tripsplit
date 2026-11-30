@@ -8,6 +8,7 @@ import com.imd.tripsplit.domain.model.User
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
 import com.imd.tripsplit.presentation.state.UiState
+import com.imd.tripsplit.presentation.state.mensagemAoCarregar
 import com.imd.tripsplit.presentation.state.toUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,28 +28,68 @@ class HomeViewModel(
 
     private var carregamento: Job? = null
 
+    /** Andamento da busca no backend, combinado com os dados locais para montar o estado da tela. */
+    private val sincronizacao = MutableStateFlow<Sincronizacao>(Sincronizacao.Pendente)
+
     init {
         carregarViagens()
     }
 
     /**
-     * Carrega (ou recarrega) as viagens do usuário numa corrotina do [viewModelScope].
-     * Também é usada pela ação "Tentar de novo" do estado de erro.
+     * Carrega (ou recarrega) as viagens do usuário numa corrotina do [viewModelScope]:
+     * busca os dados no backend e exibe os salvos no aparelho.
+     *
+     * - Com dados no aparelho, a lista aparece mesmo se o backend falhar, com um aviso da falha.
+     * - Sem dados no aparelho, a falha vira o estado de erro, com uma mensagem por tipo de falha.
+     *
+     * Também é usada pelas ações "Tentar de novo".
      */
     fun carregarViagens() {
         carregamento?.cancel()
-        _uiState.update { it.copy(viagens = UiState.Carregando) }
+        sincronizacao.value = Sincronizacao.Pendente
+        _uiState.update { it.copy(viagens = UiState.Carregando, avisoDeRede = null) }
 
         carregamento =
             viewModelScope.launch {
-                combine(tripRepository.trips, userRepository.currentUser) { allTrips, user ->
-                    filterTripsForUser(allTrips, user).toUiState()
+                launch {
+                    sincronizacao.value =
+                        tripRepository.refreshTrips().fold(
+                            onSuccess = { Sincronizacao.Concluida },
+                            onFailure = { Sincronizacao.Falhou(it) },
+                        )
+                }
+
+                combine(tripRepository.trips, userRepository.currentUser, sincronizacao) { allTrips, user, sync ->
+                    estadoDaTela(filterTripsForUser(allTrips, user), sync)
                 }.catch { erro ->
-                    emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens."))
-                }.collect { estado ->
-                    _uiState.update { it.copy(viagens = estado) }
+                    emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens.") to null)
+                }.collect { (viagens, aviso) ->
+                    _uiState.update { it.copy(viagens = viagens, avisoDeRede = aviso) }
                 }
             }
+    }
+
+    private fun estadoDaTela(
+        viagens: List<Trip>,
+        sync: Sincronizacao,
+    ): Pair<UiState<List<Trip>>, String?> {
+        val falha = (sync as? Sincronizacao.Falhou)?.erro
+        return when {
+            viagens.isNotEmpty() -> viagens.toUiState() to falha?.let(::mensagemAoCarregar)
+            falha != null -> UiState.Erro(mensagemAoCarregar(falha)) to null
+            sync == Sincronizacao.Pendente -> UiState.Carregando to null
+            else -> UiState.Vazio to null
+        }
+    }
+
+    private sealed interface Sincronizacao {
+        data object Pendente : Sincronizacao
+
+        data object Concluida : Sincronizacao
+
+        data class Falhou(
+            val erro: Throwable,
+        ) : Sincronizacao
     }
 
     fun onFilterSelected(filter: TripFilter) {

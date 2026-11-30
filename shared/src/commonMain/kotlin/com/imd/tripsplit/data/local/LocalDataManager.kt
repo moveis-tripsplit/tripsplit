@@ -191,6 +191,32 @@ object LocalDataManager {
 
     fun getTrip(id: String): Trip? = _trips.value.find { it.id == id }
 
+    /**
+     * Incorpora as viagens vindas do backend:
+     * - viagens do servidor substituem as locais com o mesmo id;
+     * - viagens locais com alterações ainda não sincronizadas são preservadas;
+     * - viagens que só existem no aparelho continuam na lista.
+     */
+    fun mergeRemoteTrips(remoteTrips: List<Trip>) {
+        _dbState.update { current ->
+            val localById = current.trips.associateBy { it.id }
+            val remoteIds = remoteTrips.map { it.id }.toSet()
+
+            val merged =
+                remoteTrips.map { remote ->
+                    val local = localById[remote.id]
+                    if (local != null && local.hasPendingSync()) local else remote
+                } + current.trips.filterNot { it.id in remoteIds }
+
+            current.copy(trips = merged)
+        }
+
+        _trips.value = _dbState.value.trips
+        persist()
+    }
+
+    private fun Trip.hasPendingSync(): Boolean = pendingActivityUpsertIds.isNotEmpty() || pendingActivityDeleteIds.isNotEmpty()
+
     private fun internalPersistTrip(finalUpdated: Trip) {
         val updatedParticipants =
             finalUpdated.participants.map { p ->

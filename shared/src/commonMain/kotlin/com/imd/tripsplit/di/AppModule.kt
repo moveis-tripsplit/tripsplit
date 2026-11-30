@@ -2,6 +2,7 @@ package com.imd.tripsplit.di
 
 import com.imd.tripsplit.data.remote.ActivityApiClient
 import com.imd.tripsplit.data.remote.ParticipantApiClient
+import com.imd.tripsplit.data.remote.TripApiClient
 import com.imd.tripsplit.data.repository.DespesasRepositoryImpl
 import com.imd.tripsplit.data.repository.TripRepositoryImpl
 import com.imd.tripsplit.data.repository.UserRepositoryImpl
@@ -28,6 +29,7 @@ val dataModule =
     module {
         single { ActivityApiClient() }
         single { ParticipantApiClient() }
+        single { TripApiClient() }
 
         single<UserRepository> { UserRepositoryImpl() }
         single<DespesasRepository> { DespesasRepositoryImpl() }
@@ -36,6 +38,7 @@ val dataModule =
             TripRepositoryImpl(
                 activityApiClientProvider = { get() },
                 participantApiClientProvider = { get() },
+                tripApiClientProvider = { get() },
             )
         }
     }

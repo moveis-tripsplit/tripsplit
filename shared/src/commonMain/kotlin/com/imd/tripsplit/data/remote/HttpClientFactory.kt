@@ -23,6 +23,8 @@ object HttpClientFactory {
                 }
             }
         return baseClient.config {
+            // Respostas fora da faixa 2xx viram exceções (ClientRequestException / ServerResponseException).
+            expectSuccess = true
             install(ContentNegotiation) {
                 json(
                     Json {

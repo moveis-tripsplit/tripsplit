@@ -15,11 +15,11 @@ import io.ktor.http.isSuccess
 
 class ParticipantApiClient(
     private val client: HttpClient = HttpClientFactory.create(),
-    private val baseUrl: String = "https://api.tripsplit.com",
+    private val baseUrl: String = backendBaseUrl,
 ) {
     suspend fun getParticipants(tripId: String): Result<List<ParticipantResponseDto>> {
         return runCatching {
-            val response = client.get("$baseUrl/trips/$tripId/participants")
+            val response = client.get("${baseUrl.trimEnd('/')}/api/v1/trips/$tripId/participants")
             if (response.status.isSuccess()) {
                 response.body<List<ParticipantResponseDto>>()
             } else {
@@ -34,7 +34,7 @@ class ParticipantApiClient(
     ): Result<ParticipantResponseDto> {
         return runCatching {
             val response =
-                client.post("$baseUrl/trips/$tripId/participants") {
+                client.post("${baseUrl.trimEnd('/')}/api/v1/trips/$tripId/participants") {
                     contentType(ContentType.Application.Json)
                     setBody(request)
                 }
@@ -53,7 +53,7 @@ class ParticipantApiClient(
     ): Result<ParticipantResponseDto> {
         return runCatching {
             val response =
-                client.put("$baseUrl/trips/$tripId/participants/$participantId") {
+                client.put("${baseUrl.trimEnd('/')}/api/v1/trips/$tripId/participants/$participantId") {
                     contentType(ContentType.Application.Json)
                     setBody(request)
                 }
@@ -70,7 +70,7 @@ class ParticipantApiClient(
         participantId: String,
     ): Result<Unit> {
         return runCatching {
-            val response = client.delete("$baseUrl/trips/$tripId/participants/$participantId")
+            val response = client.delete("${baseUrl.trimEnd('/')}/api/v1/trips/$tripId/participants/$participantId")
             if (response.status.isSuccess()) {
                 // Sucesso
             } else {
