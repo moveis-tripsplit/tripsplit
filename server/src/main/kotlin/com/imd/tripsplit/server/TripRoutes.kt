@@ -25,6 +25,8 @@ import io.ktor.server.routing.route
  * - POST   /api/v1/trips/{tripId}/activities
  * - PUT    /api/v1/trips/{tripId}/activities/{id}
  * - DELETE /api/v1/trips/{tripId}/activities/{id}
+ *
+ * As rotas de cobranças (CU06) ficam em CobrancaRoutes.kt.
  */
 fun Route.tripRoutes(store: TripStore) {
     route("/api/v1/trips") {

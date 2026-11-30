@@ -2,10 +2,12 @@ package com.imd.tripsplit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.imd.tripsplit.data.repository.CobrancaRepositoryImpl
 import com.imd.tripsplit.data.repository.DespesasRepositoryImpl
 import com.imd.tripsplit.data.repository.TripRepositoryImpl
 import com.imd.tripsplit.data.repository.UserRepositoryImpl
 import com.imd.tripsplit.di.appModules
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
@@ -63,6 +65,7 @@ class AppModuleTest {
         assertIs<UserRepositoryImpl>(koin.get<UserRepository>())
         assertIs<TripRepositoryImpl>(koin.get<TripRepository>())
         assertIs<DespesasRepositoryImpl>(koin.get<DespesasRepository>())
+        assertIs<CobrancaRepositoryImpl>(koin.get<CobrancaRepository>())
     }
 
     @Test
@@ -72,6 +75,7 @@ class AppModuleTest {
         assertSame(koin.get<UserRepository>(), koin.get<UserRepository>())
         assertSame(koin.get<TripRepository>(), koin.get<TripRepository>())
         assertSame(koin.get<DespesasRepository>(), koin.get<DespesasRepository>())
+        assertSame(koin.get<CobrancaRepository>(), koin.get<CobrancaRepository>())
     }
 
     @Test

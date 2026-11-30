@@ -32,9 +32,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.imd.tripsplit.domain.cobranca.Pendencia
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripFilter
 import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.presentation.components.AvisoDePendencias
 import com.imd.tripsplit.presentation.components.EmptyState
 import com.imd.tripsplit.presentation.components.ErrorState
 import com.imd.tripsplit.presentation.components.FilterChipRow
@@ -64,6 +66,8 @@ fun HomeScreen(
         selectedFilter = state.selectedFilter,
         summaryTrip = state.summaryTrip,
         avisoDeRede = state.avisoDeRede,
+        pendencias = state.pendencias,
+        valorAPagarPorViagem = state.valorAPagarPorViagem,
         onFilterSelected = viewModel::onFilterSelected,
         onShowTripSummary = viewModel::onShowTripSummary,
         onDismissTripSummary = viewModel::onDismissTripSummary,
@@ -90,6 +94,8 @@ fun HomeContent(
     onPerfilClick: () -> Unit,
     modifier: Modifier = Modifier,
     avisoDeRede: String? = null,
+    pendencias: List<Pendencia> = emptyList(),
+    valorAPagarPorViagem: Map<String, Double> = emptyMap(),
 ) {
     val scheme = MaterialTheme.colorScheme
     val appTitle =
@@ -172,6 +178,12 @@ fun HomeContent(
                     )
                 }
 
+                AvisoDePendencias(
+                    pendencias = pendencias,
+                    onAbrirViagem = onNavigateToTripEdit,
+                    modifier = Modifier.padding(top = SpacingSM),
+                )
+
                 // Uma composição por estado; sem `else`, um novo estado em UiState
                 // faz este `when` deixar de compilar até ser tratado aqui.
                 when (viagens) {
@@ -193,6 +205,7 @@ fun HomeContent(
                     is UiState.Sucesso ->
                         TripList(
                             trips = viagens.dados,
+                            valorAPagarPorViagem = valorAPagarPorViagem,
                             selectedFilter = selectedFilter,
                             onFilterSelected = onFilterSelected,
                             onShowTripSummary = onShowTripSummary,
@@ -224,6 +237,7 @@ fun HomeContent(
 @Composable
 private fun TripList(
     trips: List<Trip>,
+    valorAPagarPorViagem: Map<String, Double>,
     selectedFilter: TripFilter,
     onFilterSelected: (TripFilter) -> Unit,
     onShowTripSummary: (Trip) -> Unit,
@@ -259,6 +273,7 @@ private fun TripList(
                 items(filteredTrips, key = { it.id }) { trip ->
                     TripCard(
                         trip = trip,
+                        valorAPagar = valorAPagarPorViagem[trip.id] ?: 0.0,
                         onClick = {
                             if (trip.status == TripStatus.FINISHED) {
                                 // Abre o resumo em tela sobreposta (Diálogo)

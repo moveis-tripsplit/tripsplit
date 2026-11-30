@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.imd.tripsplit.domain.error.FalhaDeRede
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripStatus
+import com.imd.tripsplit.fakes.FakeCobrancaRepository
 import com.imd.tripsplit.fakes.FakeDespesasRepository
 import com.imd.tripsplit.fakes.FakeTripRepository
 import com.imd.tripsplit.fakes.FakeUserRepository
@@ -69,7 +70,7 @@ class FalhaDeRedeViewModelTest {
             FakeTripRepository(viagens).apply {
                 refreshResult = falha?.let { Result.failure(it) }
             }
-        return track(HomeViewModel(repository, FakeUserRepository()))
+        return track(HomeViewModel(repository, FakeUserRepository(), FakeCobrancaRepository()))
     }
 
     // --- HOME: CARREGAR ---
@@ -123,7 +124,7 @@ class FalhaDeRedeViewModelTest {
             FakeTripRepository(listOf(viagemLocal)).apply {
                 refreshResult = Result.failure(FalhaDeRede.SemConexao())
             }
-        val viewModel = track(HomeViewModel(repository, FakeUserRepository()))
+        val viewModel = track(HomeViewModel(repository, FakeUserRepository(), FakeCobrancaRepository()))
         assertNotNull(viewModel.uiState.value.avisoDeRede)
 
         repository.refreshResult = null
@@ -137,7 +138,7 @@ class FalhaDeRedeViewModelTest {
 
     private fun salvarViagemCom(falha: Throwable): CreateTripViewModel {
         val repository = FakeTripRepository().apply { syncResult = Result.failure(falha) }
-        val viewModel = track(CreateTripViewModel(repository, FakeUserRepository(), FakeDespesasRepository()))
+        val viewModel = track(CreateTripViewModel(repository, FakeUserRepository(), FakeDespesasRepository(), FakeCobrancaRepository()))
         viewModel.onAction(CreateTripAction.UpdateTitle("Recife"))
         viewModel.onAction(CreateTripAction.UpdateStartDate("01/03/2027"))
         viewModel.onAction(CreateTripAction.UpdateEndDate("05/03/2027"))

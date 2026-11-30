@@ -1,11 +1,14 @@
 package com.imd.tripsplit.di
 
 import com.imd.tripsplit.data.remote.ActivityApiClient
+import com.imd.tripsplit.data.remote.CobrancaApiClient
 import com.imd.tripsplit.data.remote.ParticipantApiClient
 import com.imd.tripsplit.data.remote.TripApiClient
+import com.imd.tripsplit.data.repository.CobrancaRepositoryImpl
 import com.imd.tripsplit.data.repository.DespesasRepositoryImpl
 import com.imd.tripsplit.data.repository.TripRepositoryImpl
 import com.imd.tripsplit.data.repository.UserRepositoryImpl
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
@@ -30,9 +33,11 @@ val dataModule =
         single { ActivityApiClient() }
         single { ParticipantApiClient() }
         single { TripApiClient() }
+        single { CobrancaApiClient() }
 
         single<UserRepository> { UserRepositoryImpl() }
         single<DespesasRepository> { DespesasRepositoryImpl() }
+        single<CobrancaRepository> { CobrancaRepositoryImpl(apiClientProvider = { get() }) }
         single<TripRepository> {
             // Os clientes HTTP só são criados quando o repositório os usa pela primeira vez.
             TripRepositoryImpl(
@@ -51,13 +56,14 @@ val presentationModule =
         viewModel { LoginViewModel(repository = get()) }
         viewModel { RegisterViewModel(repository = get()) }
         viewModel { PerfilViewModel(repository = get()) }
-        viewModel { HomeViewModel(tripRepository = get(), userRepository = get()) }
+        viewModel { HomeViewModel(tripRepository = get(), userRepository = get(), cobrancaRepository = get()) }
         viewModel { TripParticipantsViewModel(repository = get(), userRepository = get()) }
         viewModel { params ->
             CreateTripViewModel(
                 tripRepository = get(),
                 userRepository = get(),
                 despesasRepository = get(),
+                cobrancaRepository = get(),
                 tripId = params.getOrNull<String>(),
             )
         }
@@ -74,6 +80,8 @@ val presentationModule =
                 despesaId = despesaId,
                 despesasRepository = get(),
                 tripRepository = get(),
+                userRepository = get(),
+                cobrancaRepository = get(),
             )
         }
     }
