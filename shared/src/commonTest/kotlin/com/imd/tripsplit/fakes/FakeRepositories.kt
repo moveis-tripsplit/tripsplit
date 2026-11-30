@@ -1,17 +1,19 @@
 package com.imd.tripsplit.fakes
 
+import com.imd.tripsplit.domain.model.Cobranca
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.Participant
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripActivity
 import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
@@ -130,15 +132,49 @@ class FakeUserRepository(
     override fun isLoggedIn(): Boolean = currentUser.value != null
 }
 
-/** Dublê de [DespesasRepository] sem despesas. */
-class FakeDespesasRepository : DespesasRepository {
-    override fun observarDespesas(tripId: String): Flow<List<Despesa>> = flowOf(emptyList())
+/** Dublê de [DespesasRepository] em memória (sem despesas, por padrão). */
+class FakeDespesasRepository(
+    iniciais: List<Despesa> = emptyList(),
+) : DespesasRepository {
+    val despesas = MutableStateFlow(iniciais)
 
-    override suspend fun buscarPorId(id: String): Despesa? = null
+    override fun observarDespesas(tripId: String): Flow<List<Despesa>> = despesas.map { lista -> lista.filter { it.tripId == tripId } }
 
-    override suspend fun adicionar(despesa: Despesa) = Unit
+    override suspend fun buscarPorId(id: String): Despesa? = despesas.value.find { it.id == id }
 
-    override suspend fun atualizar(despesa: Despesa) = Unit
+    override suspend fun adicionar(despesa: Despesa) {
+        despesas.update { it + despesa }
+    }
 
-    override suspend fun excluir(id: String) = Unit
+    override suspend fun atualizar(despesa: Despesa) {
+        despesas.update { lista -> lista.map { if (it.id == despesa.id) despesa else it } }
+    }
+
+    override suspend fun excluir(id: String) {
+        despesas.update { lista -> lista.filterNot { it.id == id } }
+    }
+}
+
+/** Dublê de [CobrancaRepository] em memória; [falhaAoEnviar] simula falhas no envio ao backend. */
+class FakeCobrancaRepository(
+    iniciais: List<Cobranca> = emptyList(),
+) : CobrancaRepository {
+    private val _cobrancas = MutableStateFlow(iniciais)
+    override val cobrancas: StateFlow<List<Cobranca>> = _cobrancas
+
+    var atualizarCalls = 0
+        private set
+
+    /** Quando preenchido, [salvar] guarda a cobrança mas devolve esta falha (como sem conexão). */
+    var falhaAoEnviar: Throwable? = null
+
+    override suspend fun atualizar(): Result<Unit> {
+        atualizarCalls++
+        return Result.success(Unit)
+    }
+
+    override suspend fun salvar(cobranca: Cobranca): Result<Cobranca> {
+        _cobrancas.update { lista -> lista.filterNot { it.id == cobranca.id } + cobranca }
+        return falhaAoEnviar?.let { Result.failure(it) } ?: Result.success(cobranca)
+    }
 }
