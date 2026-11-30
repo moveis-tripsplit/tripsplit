@@ -3,6 +3,7 @@ package com.imd.tripsplit.data.local
 
 import com.imd.tripsplit.data.storage.AppDatabaseData
 import com.imd.tripsplit.data.storage.PlatformStorage
+import com.imd.tripsplit.domain.model.Cobranca
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.User
@@ -51,6 +52,13 @@ object LocalDataManager {
         MutableStateFlow<List<Despesa>>(_dbState.value.despesas)
 
     val despesas: StateFlow<List<Despesa>> = _despesas.asStateFlow()
+
+    // --- COBRANÇAS ---
+
+    private val _cobrancas =
+        MutableStateFlow<List<Cobranca>>(_dbState.value.cobrancas)
+
+    val cobrancas: StateFlow<List<Cobranca>> = _cobrancas.asStateFlow()
 
     private fun loadInitialData(): AppDatabaseData {
         val raw = storage.readString(DB_FILE_NAME) ?: return AppDatabaseData()
@@ -592,6 +600,56 @@ object LocalDataManager {
         }
 
         _despesas.value = _dbState.value.despesas
+        persist()
+    }
+
+    // --- COBRANÇAS ---
+
+    /** Salva a cobrança no aparelho e a marca como pendente de envio ao backend. */
+    fun salvarCobranca(cobranca: Cobranca) {
+        _dbState.update { current ->
+            current.copy(
+                cobrancas = current.cobrancas.filterNot { it.id == cobranca.id } + cobranca,
+                cobrancasPendentesDeEnvio = current.cobrancasPendentesDeEnvio + cobranca.id,
+            )
+        }
+        _cobrancas.value = _dbState.value.cobrancas
+        persist()
+    }
+
+    fun cobrancasPendentesDeEnvio(): List<Cobranca> {
+        val pendentes = _dbState.value.cobrancasPendentesDeEnvio
+        return _dbState.value.cobrancas.filter { it.id in pendentes }
+    }
+
+    /** Marca a cobrança como enviada, guardando a versão devolvida pelo backend. */
+    fun marcarCobrancaEnviada(cobranca: Cobranca) {
+        _dbState.update { current ->
+            current.copy(
+                cobrancas = current.cobrancas.map { if (it.id == cobranca.id) cobranca else it },
+                cobrancasPendentesDeEnvio = current.cobrancasPendentesDeEnvio - cobranca.id,
+            )
+        }
+        _cobrancas.value = _dbState.value.cobrancas
+        persist()
+    }
+
+    /**
+     * Incorpora as cobranças vindas do backend: as do servidor substituem as locais com o mesmo id,
+     * exceto as alteradas no aparelho e ainda não enviadas.
+     */
+    fun mergeRemoteCobrancas(remotas: List<Cobranca>) {
+        _dbState.update { current ->
+            val pendentes = current.cobrancasPendentesDeEnvio
+            val remotasIds = remotas.map { it.id }.toSet()
+            val locaisPendentes = current.cobrancas.filter { it.id in pendentes }
+            val locaisSoNoAparelho = current.cobrancas.filter { it.id !in remotasIds && it.id !in pendentes }
+
+            current.copy(
+                cobrancas = remotas.filterNot { it.id in pendentes } + locaisPendentes + locaisSoNoAparelho,
+            )
+        }
+        _cobrancas.value = _dbState.value.cobrancas
         persist()
     }
 }
