@@ -4,8 +4,7 @@
 > e dividir os custos entre os participantes.
 
 **Disciplina:** Desenvolvimento para Dispositivos Móveis\
-**Equipe:** Thereza Angélica · Beatriz Camilo · Clara Macedo · Vladimir
-Vieira\
+**Equipe:** Thereza Angélica · Beatriz Camilo · Clara Macedo · Fernando Santos\
 **Repositório:**
 [moveis-tripsplit/tripsplit](https://github.com/moveis-tripsplit/tripsplit)\
 **Quadro de tarefas:** [GitHub
