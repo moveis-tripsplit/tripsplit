@@ -28,6 +28,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,13 +36,17 @@ import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.model.TripFilter
 import com.imd.tripsplit.model.TripStatus
 import com.imd.tripsplit.ui.components.EmptyState
+import com.imd.tripsplit.ui.components.ErrorState
 import com.imd.tripsplit.ui.components.FilterChipRow
+import com.imd.tripsplit.ui.components.LoadingState
 import com.imd.tripsplit.ui.components.TripCard
 import com.imd.tripsplit.ui.components.TripSplitLogo
 import com.imd.tripsplit.ui.components.TripSummaryDialog
+import com.imd.tripsplit.ui.state.UiState
 import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
 import com.imd.tripsplit.ui.theme.SpacingSM
+import com.imd.tripsplit.ui.theme.TripSplitTheme
 
 @Composable
 fun HomeScreen(
@@ -54,12 +59,13 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     HomeContent(
-        trips = state.filteredTrips,
+        viagens = state.viagens,
         selectedFilter = state.selectedFilter,
         summaryTrip = state.summaryTrip,
         onFilterSelected = viewModel::onFilterSelected,
         onShowTripSummary = viewModel::onShowTripSummary,
         onDismissTripSummary = viewModel::onDismissTripSummary,
+        onRetry = viewModel::carregarViagens,
         onNavigateToTripEdit = onNavigateToTripEdit,
         onCreateTripClick = onCreateTripClick,
         onPerfilClick = onPerfilClick,
@@ -70,12 +76,13 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
-    trips: List<Trip>,
+    viagens: UiState<List<Trip>>,
     selectedFilter: TripFilter,
     summaryTrip: Trip?,
     onFilterSelected: (TripFilter) -> Unit,
     onShowTripSummary: (Trip) -> Unit,
     onDismissTripSummary: () -> Unit,
+    onRetry: () -> Unit,
     onNavigateToTripEdit: (tripId: String) -> Unit,
     onCreateTripClick: () -> Unit,
     onPerfilClick: () -> Unit,
@@ -154,40 +161,42 @@ fun HomeContent(
                         .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(SpacingLG),
             ) {
-                FilterChipRow(
-                    selected = selectedFilter,
-                    onSelected = onFilterSelected,
-                    modifier = Modifier.fillMaxWidth().padding(top = SpacingSM),
-                )
-                if (trips.isEmpty()) {
-                    EmptyState(
-                        title = "Nenhuma viagem encontrada",
-                        message = "Você ainda não possui viagens nesta categoria.",
-                        actionText = "Criar Viagem",
-                        onAction = onCreateTripClick,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(SpacingMD),
-                        contentPadding = PaddingValues(bottom = 88.dp),
-                    ) {
-                        items(trips, key = { it.id }) { trip ->
-                            TripCard(
-                                trip = trip,
-                                onClick = {
-                                    if (trip.status == TripStatus.FINISHED) {
-                                        // Abre o resumo em tela sobreposta (Diálogo)
-                                        onShowTripSummary(trip)
-                                    } else {
-                                        // Redireciona para a página de edição/detalhes da viagem em andamento/futura
-                                        onNavigateToTripEdit(trip.id)
-                                    }
-                                },
-                            )
-                        }
-                    }
+                // Uma composição por estado; sem `else`, um novo estado em UiState
+                // faz este `when` deixar de compilar até ser tratado aqui.
+                when (viagens) {
+                    UiState.Carregando ->
+                        LoadingState(
+                            description = "Carregando suas viagens…",
+                            modifier = Modifier.weight(1f),
+                        )
+
+                    UiState.Vazio ->
+                        EmptyState(
+                            title = "Nenhuma viagem por aqui",
+                            message = "Você ainda não possui viagens. Crie a primeira para começar a dividir os gastos.",
+                            actionText = "Criar Viagem",
+                            onAction = onCreateTripClick,
+                            modifier = Modifier.weight(1f),
+                        )
+
+                    is UiState.Sucesso ->
+                        TripList(
+                            trips = viagens.dados,
+                            selectedFilter = selectedFilter,
+                            onFilterSelected = onFilterSelected,
+                            onShowTripSummary = onShowTripSummary,
+                            onNavigateToTripEdit = onNavigateToTripEdit,
+                            onCreateTripClick = onCreateTripClick,
+                            modifier = Modifier.weight(1f),
+                        )
+
+                    is UiState.Erro ->
+                        ErrorState(
+                            title = "Não foi possível carregar suas viagens",
+                            message = viagens.mensagem,
+                            onRetry = onRetry,
+                            modifier = Modifier.weight(1f),
+                        )
                 }
             }
         }
@@ -199,4 +208,119 @@ fun HomeContent(
             onDismiss = onDismissTripSummary,
         )
     }
+}
+
+@Composable
+private fun TripList(
+    trips: List<Trip>,
+    selectedFilter: TripFilter,
+    onFilterSelected: (TripFilter) -> Unit,
+    onShowTripSummary: (Trip) -> Unit,
+    onNavigateToTripEdit: (tripId: String) -> Unit,
+    onCreateTripClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filteredTrips = trips.filteredBy(selectedFilter)
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(SpacingLG),
+    ) {
+        FilterChipRow(
+            selected = selectedFilter,
+            onSelected = onFilterSelected,
+            modifier = Modifier.fillMaxWidth().padding(top = SpacingSM),
+        )
+        if (filteredTrips.isEmpty()) {
+            EmptyState(
+                title = "Nenhuma viagem encontrada",
+                message = "Você ainda não possui viagens nesta categoria.",
+                actionText = "Criar Viagem",
+                onAction = onCreateTripClick,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(SpacingMD),
+                contentPadding = PaddingValues(bottom = 88.dp),
+            ) {
+                items(filteredTrips, key = { it.id }) { trip ->
+                    TripCard(
+                        trip = trip,
+                        onClick = {
+                            if (trip.status == TripStatus.FINISHED) {
+                                // Abre o resumo em tela sobreposta (Diálogo)
+                                onShowTripSummary(trip)
+                            } else {
+                                // Redireciona para a página de edição/detalhes da viagem em andamento/futura
+                                onNavigateToTripEdit(trip.id)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ====================================================
+// Previews dos quatro estados da lista de viagens
+// ====================================================
+
+@Composable
+private fun HomeContentPreview(viagens: UiState<List<Trip>>) {
+    TripSplitTheme {
+        HomeContent(
+            viagens = viagens,
+            selectedFilter = TripFilter.ALL,
+            summaryTrip = null,
+            onFilterSelected = {},
+            onShowTripSummary = {},
+            onDismissTripSummary = {},
+            onRetry = {},
+            onNavigateToTripEdit = {},
+            onCreateTripClick = {},
+            onPerfilClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+fun HomeCarregandoPreview() {
+    HomeContentPreview(UiState.Carregando)
+}
+
+@Preview
+@Composable
+fun HomeVazioPreview() {
+    HomeContentPreview(UiState.Vazio)
+}
+
+@Preview
+@Composable
+fun HomeSucessoPreview() {
+    HomeContentPreview(
+        UiState.Sucesso(
+            listOf(
+                Trip(
+                    id = "preview-1",
+                    title = "Fim de semana em Natal",
+                    destination = "Natal",
+                    status = TripStatus.UPCOMING,
+                    totalAmount = 1200.0,
+                    myBalance = -150.0,
+                    startDate = "10/01/2027",
+                    endDate = "12/01/2027",
+                ),
+            ),
+        ),
+    )
+}
+
+@Preview
+@Composable
+fun HomeErroPreview() {
+    HomeContentPreview(UiState.Erro("Verifique sua conexão e tente novamente."))
 }

@@ -7,28 +7,48 @@ import com.imd.tripsplit.data.UserRepository
 import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.model.TripFilter
 import com.imd.tripsplit.model.User
+import com.imd.tripsplit.ui.state.UiState
+import com.imd.tripsplit.ui.state.toUiState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    tripRepository: TripRepository = TripRepository,
-    userRepository: UserRepository = UserRepository,
+    private val tripRepository: TripRepository = TripRepository,
+    private val userRepository: UserRepository = UserRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    private var carregamento: Job? = null
+
     init {
-        viewModelScope.launch {
-            combine(tripRepository.trips, userRepository.currentUser) { allTrips, user ->
-                filterTripsForUser(allTrips, user)
-            }.collect { userTrips ->
-                _uiState.update { it.copy(trips = userTrips) }
+        carregarViagens()
+    }
+
+    /**
+     * Carrega (ou recarrega) as viagens do usuário numa corrotina do [viewModelScope].
+     * Também é usada pela ação "Tentar de novo" do estado de erro.
+     */
+    fun carregarViagens() {
+        carregamento?.cancel()
+        _uiState.update { it.copy(viagens = UiState.Carregando) }
+
+        carregamento =
+            viewModelScope.launch {
+                combine(tripRepository.trips, userRepository.currentUser) { allTrips, user ->
+                    filterTripsForUser(allTrips, user).toUiState()
+                }.catch { erro ->
+                    emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens."))
+                }.collect { estado ->
+                    _uiState.update { it.copy(viagens = estado) }
+                }
             }
-        }
     }
 
     fun onFilterSelected(filter: TripFilter) {
