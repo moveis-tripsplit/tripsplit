@@ -2,6 +2,7 @@ package com.imd.tripsplit.ui.screens.home.trip.despesas
 
 import com.imd.tripsplit.model.Despesa
 import com.imd.tripsplit.model.Participant
+import com.imd.tripsplit.ui.state.UiState
 
 /**
  * Estado imutável da tela de despesas de uma viagem.
@@ -9,10 +10,14 @@ import com.imd.tripsplit.model.Participant
 data class TelaDeDespesasUiState(
     val tripId: String = "",
     val nomeViagem: String = "Viagem",
-    val despesas: List<Despesa> = emptyList(),
+    val despesas: UiState<List<Despesa>> = UiState.Carregando,
     val participantes: List<Participant> = emptyList(),
     val meuSaldo: Double = 0.0,
 ) {
     val totalViagem: Double
-        get() = despesas.sumOf { it.valorTotal }
+        get() =
+            when (despesas) {
+                is UiState.Sucesso -> despesas.dados.sumOf { it.valorTotal }
+                UiState.Carregando, UiState.Vazio, is UiState.Erro -> 0.0
+            }
 }

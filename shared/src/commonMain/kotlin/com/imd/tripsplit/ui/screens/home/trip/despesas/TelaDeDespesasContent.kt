@@ -31,9 +31,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.model.Despesa
 import com.imd.tripsplit.model.Participant
+import com.imd.tripsplit.ui.components.ErrorState
+import com.imd.tripsplit.ui.components.LoadingState
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.DespesaCard
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ModalCadastroDespesa
 import com.imd.tripsplit.ui.screens.home.trip.despesas.componentsDespesas.ResumoFinanceiro
+import com.imd.tripsplit.ui.state.UiState
 import com.imd.tripsplit.ui.theme.BackgroundDark
 import com.imd.tripsplit.ui.theme.SpacingLG
 import com.imd.tripsplit.ui.theme.SpacingMD
@@ -43,7 +46,7 @@ import com.imd.tripsplit.ui.theme.SpacingSM
 @Composable
 fun TelaDeDespesasContent(
     nomeViagem: String,
-    despesas: List<Despesa>,
+    despesas: UiState<List<Despesa>>,
     participantes: List<Participant>,
     totalViagem: Double,
     meuSaldo: Double,
@@ -54,7 +57,8 @@ fun TelaDeDespesasContent(
     tripId: String = "",
     onSalvarDespesa: (Despesa) -> Unit = {},
     onVerAcertos: (Despesa) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onTentarNovamente: () -> Unit = {},
 ) {
     var mostrarModal by remember {
         mutableStateOf(false)
@@ -180,56 +184,74 @@ fun TelaDeDespesasContent(
                     fontWeight = FontWeight.Bold
                 )
 
-                if (despesas.isEmpty()) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Nenhuma despesa cadastrada",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold
+                // Uma composição por estado; sem `else`, um novo estado em UiState
+                // faz este `when` deixar de compilar até ser tratado aqui.
+                when (despesas) {
+                    UiState.Carregando ->
+                        LoadingState(
+                            description = "Carregando despesas da viagem…",
+                            modifier = Modifier.weight(1f),
                         )
 
-                        Text(
-                            text = "Adicione uma despesa para começar a organizar os gastos da viagem.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(SpacingMD),
-                        contentPadding =
-                            PaddingValues(
-                                bottom = 88.dp
+                    UiState.Vazio ->
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Nenhuma despesa cadastrada",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold
                             )
-                    ) {
-                        items(
-                            items = despesas,
-                            key = { it.id }
-                        ) { despesa ->
 
-                            DespesaCard(
-                                despesa = despesa,
-                                participantes = participantes,
-                                onVerAcertos = {
-                                    onVerAcertos(despesa)
-                                },
-                                onEditar = {
-                                    despesaEmEdicao = despesa
-                                    mostrarModal = true
-                                },
-                                onExcluir = {
-                                    onExcluirDespesa(despesa)
-                                }
+                            Text(
+                                text = "Adicione uma despesa para começar a organizar os gastos da viagem.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                    }
+
+                    is UiState.Sucesso ->
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(SpacingMD),
+                            contentPadding =
+                                PaddingValues(
+                                    bottom = 88.dp
+                                )
+                        ) {
+                            items(
+                                items = despesas.dados,
+                                key = { it.id }
+                            ) { despesa ->
+
+                                DespesaCard(
+                                    despesa = despesa,
+                                    participantes = participantes,
+                                    onVerAcertos = {
+                                        onVerAcertos(despesa)
+                                    },
+                                    onEditar = {
+                                        despesaEmEdicao = despesa
+                                        mostrarModal = true
+                                    },
+                                    onExcluir = {
+                                        onExcluirDespesa(despesa)
+                                    }
+                                )
+                            }
+                        }
+
+                    is UiState.Erro ->
+                        ErrorState(
+                            title = "Não foi possível carregar as despesas",
+                            message = despesas.mensagem,
+                            onRetry = onTentarNovamente,
+                            modifier = Modifier.weight(1f),
+                        )
                 }
             }
         }
