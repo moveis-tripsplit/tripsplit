@@ -30,6 +30,7 @@ fun TelaDeDespesasScreen(
         onVerAcertos = onVerAcertos,
         tripId = state.tripId,
         onSalvarDespesa = viewModel::salvarDespesa,
+        onTentarNovamente = viewModel::carregarDespesas,
         modifier = modifier
     )
 }
