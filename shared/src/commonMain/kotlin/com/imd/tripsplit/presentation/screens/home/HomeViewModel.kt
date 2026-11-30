@@ -2,9 +2,11 @@ package com.imd.tripsplit.presentation.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.imd.tripsplit.domain.cobranca.RegrasDeCobranca
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripFilter
 import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
 import com.imd.tripsplit.presentation.state.UiState
@@ -22,6 +24,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
+    private val cobrancaRepository: CobrancaRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -33,6 +36,21 @@ class HomeViewModel(
 
     init {
         carregarViagens()
+        observarPendencias()
+    }
+
+    /**
+     * Mantém na tela as pendências do usuário (cobranças em que ele é a pessoa cobrada),
+     * para o aviso aparecer assim que ele entra no aplicativo.
+     */
+    private fun observarPendencias() {
+        viewModelScope.launch {
+            combine(tripRepository.trips, userRepository.currentUser, cobrancaRepository.cobrancas) { trips, user, cobrancas ->
+                RegrasDeCobranca.pendenciasDoUsuario(user, filterTripsForUser(trips, user), cobrancas)
+            }.collect { pendencias ->
+                _uiState.update { it.copy(pendencias = pendencias) }
+            }
+        }
     }
 
     /**
@@ -51,6 +69,10 @@ class HomeViewModel(
 
         carregamento =
             viewModelScope.launch {
+                // As cobranças vêm do backend junto com as viagens; se falhar, ficam as salvas no
+                // aparelho e o aviso de rede das viagens já informa o problema.
+                launch { cobrancaRepository.atualizar() }
+
                 launch {
                     sincronizacao.value =
                         tripRepository.refreshTrips().fold(

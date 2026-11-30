@@ -3,6 +3,7 @@ package com.imd.tripsplit.presentation.screens.home.trip
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -15,10 +16,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.imd.tripsplit.presentation.components.PendenciasDaViagemCard
 import com.imd.tripsplit.presentation.screens.home.trip.components.AddActivityDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.AddParticipantDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.DeleteParticipantDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.EditParticipantDialog
+import com.imd.tripsplit.presentation.theme.SpacingMD
 
 @Composable
 fun CreateTripScreen(
@@ -246,6 +249,13 @@ fun CreateTripScreen(
             },
             totalGastos = screenState.totalGastos,
             totalPagoOrganizador = screenState.totalPagoOrganizador,
+            avisos = {
+                PendenciasDaViagemCard(
+                    pendencias = screenState.minhasPendencias,
+                    onInformarPagamento = viewModel::informarPagamento,
+                    modifier = Modifier.padding(bottom = SpacingMD),
+                )
+            },
             modifier = Modifier.weight(1f),
         )
     }

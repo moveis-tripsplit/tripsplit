@@ -1,5 +1,7 @@
 package com.imd.tripsplit.presentation.screens.home.trip
 
+import com.imd.tripsplit.domain.cobranca.Pendencia
+
 /**
  * Estado imutável completo da tela de Cadastro/Edição de Viagem.
  *
@@ -25,6 +27,8 @@ data class CreateTripScreenState(
     val locallySavedTripId: String? = null,
     /** Preenchido quando a viagem foi salva e sincronizada; a tela navega e consome o evento. */
     val completedTripId: String? = null,
+    /** Cobranças ativas em que o usuário é a pessoa cobrada nesta viagem (CU06 - Cobrar dívida). */
+    val minhasPendencias: List<Pendencia> = emptyList(),
 ) {
     val isEditing: Boolean
         get() = editingTripId != null

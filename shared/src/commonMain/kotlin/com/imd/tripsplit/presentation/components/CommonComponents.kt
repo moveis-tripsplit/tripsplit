@@ -54,10 +54,10 @@ fun Double.toBrl(): String {
 fun TripSplitCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    border: BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     content: @Composable () -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     val shape = RoundedCornerShape(RadiusLG)
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, border = border) { content() }

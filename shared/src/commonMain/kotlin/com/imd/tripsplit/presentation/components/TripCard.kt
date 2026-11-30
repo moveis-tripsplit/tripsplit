@@ -1,5 +1,6 @@
 package com.imd.tripsplit.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
@@ -21,8 +23,16 @@ fun TripCard(
     trip: Trip,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Soma das cobranças pendentes do usuário nesta viagem (CU06); acima de zero, o card fica com borda vermelha. */
+    valorAPagar: Double = 0.0,
 ) {
-    TripSplitCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+    val border =
+        if (valorAPagar > 0.0) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.error)
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        }
+    TripSplitCard(modifier = modifier.fillMaxWidth(), onClick = onClick, border = border) {
         Column(
             modifier = Modifier.padding(SpacingLG),
             verticalArrangement = Arrangement.spacedBy(SpacingMD),
@@ -45,6 +55,10 @@ fun TripCard(
                     )
                 }
                 StatusChip(trip.status, modifier = Modifier.padding(start = SpacingSM))
+            }
+
+            if (valorAPagar > 0.0) {
+                SeloValorAPagar(valor = valorAPagar)
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)

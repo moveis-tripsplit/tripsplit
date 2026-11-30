@@ -2,12 +2,15 @@ package com.imd.tripsplit.presentation.screens.home.trip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.imd.tripsplit.domain.cobranca.RegrasDeCobranca
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.Participant
+import com.imd.tripsplit.domain.model.StatusCobranca
 import com.imd.tripsplit.domain.model.Trip
 import com.imd.tripsplit.domain.model.TripActivity
 import com.imd.tripsplit.domain.model.TripStatus
 import com.imd.tripsplit.domain.model.User
+import com.imd.tripsplit.domain.repository.CobrancaRepository
 import com.imd.tripsplit.domain.repository.DespesasRepository
 import com.imd.tripsplit.domain.repository.TripRepository
 import com.imd.tripsplit.domain.repository.UserRepository
@@ -29,6 +32,7 @@ class CreateTripViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
     despesasRepository: DespesasRepository,
+    private val cobrancaRepository: CobrancaRepository,
     tripId: String? = null,
 ) : ViewModel() {
     private val editingTrip: Trip? = tripId?.let { tripRepository.getTrip(it) }
@@ -75,6 +79,35 @@ class CreateTripViewModel(
                         )
                     }
                 }
+        }
+
+        if (tripId != null) observarPendencias(tripId)
+    }
+
+    // ------------------------------------------------------------------
+    // Cobranças (CU06 - Cobrar dívida)
+    // ------------------------------------------------------------------
+
+    /** Ao entrar na viagem, busca as cobranças e mantém as pendências do usuário nesta viagem. */
+    private fun observarPendencias(tripId: String) {
+        viewModelScope.launch { cobrancaRepository.atualizar() }
+        viewModelScope.launch {
+            combine(tripRepository.trips, userRepository.currentUser, cobrancaRepository.cobrancas) { trips, user, cobrancas ->
+                RegrasDeCobranca
+                    .pendenciasDoUsuario(user, trips, cobrancas)
+                    .filter { it.cobranca.tripId == tripId }
+            }.collect { pendencias ->
+                _uiState.update { it.copy(minhasPendencias = pendencias) }
+            }
+        }
+    }
+
+    /** A pessoa cobrada informa que pagou; o responsável ainda precisa confirmar o recebimento. */
+    fun informarPagamento(cobrancaId: String) {
+        val cobranca = cobrancaRepository.cobrancas.value.find { it.id == cobrancaId } ?: return
+        if (cobranca.status != StatusCobranca.PENDENTE) return
+        viewModelScope.launch {
+            cobrancaRepository.salvar(cobranca.copy(status = StatusCobranca.AGUARDANDO_CONFIRMACAO))
         }
     }
 

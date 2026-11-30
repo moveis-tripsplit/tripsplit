@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -38,6 +39,13 @@ fun TelaDeAcertosScreen(
         remember {
             SnackbarHostState()
         }
+
+    state.mensagem?.let { mensagem ->
+        LaunchedEffect(mensagem) {
+            snackbarHostState.showSnackbar(mensagem)
+            viewModel.onMensagemExibida()
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -68,6 +76,11 @@ fun TelaDeAcertosScreen(
             despesa = despesa,
             participantes = state.participantes,
             onAtualizarDespesa = viewModel::atualizarDespesa,
+            souResponsavel = state.souResponsavel,
+            cobrancas = state.cobrancas,
+            onCobrar = viewModel::cobrar,
+            onConfirmarRecebimento = viewModel::confirmarRecebimento,
+            onRecusarPagamento = viewModel::recusarPagamento,
             snackbarHostState = snackbarHostState,
             modifier = Modifier.padding(padding)
         )
