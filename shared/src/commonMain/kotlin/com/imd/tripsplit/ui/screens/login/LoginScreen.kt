@@ -37,9 +37,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
@@ -54,6 +51,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.imd.tripsplit.ui.components.TripSplitIcons
 import com.imd.tripsplit.ui.components.TripSplitLogo
 import com.imd.tripsplit.ui.theme.RadiusMD
@@ -73,26 +72,20 @@ import com.imd.tripsplit.ui.theme.TripSplitTheme
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
+    viewModel: LoginViewModel = viewModel { LoginViewModel() },
     onLoginSuccess: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {}
 ) {
-    var state by remember { mutableStateOf(LoginUiState()) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LoginContent(
         state = state,
-        onEmailChange = { state = state.copy(email = it, errorMessage = null) },
-        onPasswordChange = { state = state.copy(password = it, errorMessage = null) },
-        onTogglePasswordVisibility = { state = state.copy(isPasswordVisible = !state.isPasswordVisible) },
-        onRememberMeChange = { state = state.copy(rememberMe = it) },
-        onLoginClick = {
-            val result = com.imd.tripsplit.data.UserRepository.login(state.email, state.password)
-            if (result.isSuccess) {
-                onLoginSuccess()
-            } else {
-                state = state.copy(errorMessage = result.exceptionOrNull()?.message ?: "Erro ao realizar login.")
-            }
-        },
+        onEmailChange = viewModel::onEmailChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
+        onRememberMeChange = viewModel::onRememberMeChange,
+        onLoginClick = { viewModel.login(onSuccess = onLoginSuccess) },
         onForgotPasswordClick = onForgotPasswordClick,
         onRegisterClick = onRegisterClick,
         modifier = modifier,
@@ -518,6 +511,14 @@ private fun LoginFormCard(
 @Composable
 fun LoginScreenPreview() {
     TripSplitTheme {
-        LoginScreen()
+        LoginContent(
+            state = LoginUiState(),
+            onEmailChange = {},
+            onPasswordChange = {},
+            onTogglePasswordVisibility = {},
+            onRememberMeChange = {},
+            onLoginClick = {},
+            onForgotPasswordClick = {},
+        )
     }
 }

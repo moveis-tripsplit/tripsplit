@@ -6,6 +6,8 @@ import com.imd.tripsplit.data.TripRepository
 import com.imd.tripsplit.data.toParticipant
 import com.imd.tripsplit.data.toTripParticipant
 import com.imd.tripsplit.model.Participant
+import com.imd.tripsplit.model.Trip
+import com.imd.tripsplit.model.User
 import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,25 @@ class TripParticipantsViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TripParticipantsUiState())
     val uiState: StateFlow<TripParticipantsUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            com.imd.tripsplit.data.LocalDataManager.currentUser.collect { user ->
+                _uiState.update { it.withAccess(it.trip, user) }
+            }
+        }
+    }
+
+    private fun TripParticipantsUiState.withAccess(
+        trip: Trip?,
+        user: User?,
+    ): TripParticipantsUiState =
+        copy(
+            trip = trip,
+            currentUserId = user?.id,
+            isUserCreator = trip != null && trip.isUserCreator(user?.id, user?.email),
+            isUserOrganizer = trip != null && trip.isUserOrganizer(user?.id, user?.email),
+        )
 
     fun onAction(action: TripParticipantsAction) {
         when (action) {
@@ -75,11 +96,12 @@ class TripParticipantsViewModel(
                 )
             }
         _uiState.update {
-            it.copy(
-                tripId = tripId,
-                participants = currentParticipants,
-                isLoading = false,
-            )
+            it
+                .copy(
+                    tripId = tripId,
+                    participants = currentParticipants,
+                    isLoading = false,
+                ).withAccess(trip, com.imd.tripsplit.data.LocalDataManager.currentUser.value)
         }
 
         viewModelScope.launch {
