@@ -41,6 +41,18 @@ import com.imd.tripsplit.presentation.theme.BackgroundDark
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.sp
+import com.imd.tripsplit.presentation.theme.RadiusMD
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +82,9 @@ fun TelaDeDespesasContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BackgroundDark,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
                     Text(
                         text = "Despesas $nomeViagem",
@@ -81,16 +93,30 @@ fun TelaDeDespesasContent(
                     )
                 },
                 navigationIcon = {
-                    Text(
-                        text = "← voltar",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = SpacingMD)
-                                .clickable {
-                                    onVoltar()
-                                }
-                    )
+                    Card(
+                        onClick = onVoltar,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(RadiusMD),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "←",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.clearAndSetSemantics {
+                                    contentDescription = "Voltar"
+                                },
+                            )
+                        }
+                    }
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -109,10 +135,7 @@ fun TelaDeDespesasContent(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Text(
-                    text = "+ Cadastrar despesa",
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "+ Cadastrar despesa", color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
     ) { innerPadding ->

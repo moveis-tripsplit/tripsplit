@@ -191,6 +191,33 @@ object LocalDataManager {
 
     fun getTrip(id: String): Trip? = _trips.value.find { it.id == id }
 
+    fun excluirViagem(tripId: String): Result<Unit> =
+        runCatching {
+            _dbState.update { atual ->
+                val viagem = atual.trips.find { it.id == tripId }
+                    ?: throw IllegalStateException("Viagem não encontrada.")
+
+                val usuario = atual.users.find { it.id == atual.currentUserId }
+                if (usuario == null || !viagem.isUserOrganizer(usuario.id, usuario.email)) {
+                    throw IllegalStateException(
+                        "Apenas o criador ou um organizador pode excluir esta viagem.",
+                    )
+                }
+
+                if (atual.despesas.any { it.tripId == tripId }) {
+                    throw IllegalStateException(
+                        "Esta viagem tem despesas cadastradas. " +
+                                "Remova as despesas antes de excluir a viagem.",
+                    )
+                }
+
+                atual.copy(trips = atual.trips.filterNot { it.id == tripId })
+            }
+
+            _trips.value = _dbState.value.trips
+            persist()
+        }
+
     private fun internalPersistTrip(finalUpdated: Trip) {
         val updatedParticipants =
             finalUpdated.participants.map { p ->

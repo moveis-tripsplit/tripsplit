@@ -19,6 +19,8 @@ interface TripRepository {
 
     fun getTrip(id: String): Trip?
 
+    fun excluirViagem(tripId: String): Result<Unit>
+
     fun updateTrip(
         updated: Trip,
         requesterUserId: String? = null,

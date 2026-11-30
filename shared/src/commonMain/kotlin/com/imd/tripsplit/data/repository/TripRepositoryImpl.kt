@@ -66,6 +66,9 @@ class TripRepositoryImpl(
 
     override fun getTrip(id: String): Trip? = LocalDataManager.getTrip(id)
 
+    override fun excluirViagem(tripId: String): Result<Unit> =
+        LocalDataManager.excluirViagem(tripId)
+
     override fun updateTrip(
         updated: Trip,
         requesterUserId: String?,

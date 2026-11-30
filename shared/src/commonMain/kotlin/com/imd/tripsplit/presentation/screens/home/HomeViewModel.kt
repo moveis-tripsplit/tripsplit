@@ -17,10 +17,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.imd.tripsplit.domain.repository.DespesasRepository
 
 class HomeViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
+    private val despesasRepository: DespesasRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -41,8 +43,16 @@ class HomeViewModel(
 
         carregamento =
             viewModelScope.launch {
-                combine(tripRepository.trips, userRepository.currentUser) { allTrips, user ->
-                    filterTripsForUser(allTrips, user).toUiState()
+                combine(
+                    tripRepository.trips,
+                    userRepository.currentUser,
+                    despesasRepository.observarTotaisPorViagem(),
+                ) { allTrips, user, totaisPorViagem ->
+                    val viagens = filterTripsForUser(allTrips, user).map { trip ->
+                        trip.copy(totalAmount = totaisPorViagem[trip.id] ?: 0.0)
+                    }
+
+                    viagens.toUiState()
                 }.catch { erro ->
                     emit(UiState.Erro(erro.message ?: "Não foi possível carregar suas viagens."))
                 }.collect { estado ->

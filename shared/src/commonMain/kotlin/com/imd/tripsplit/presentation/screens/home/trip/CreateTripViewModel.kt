@@ -27,7 +27,7 @@ import kotlin.random.Random
 class CreateTripViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
-    despesasRepository: DespesasRepository,
+    private val despesasRepository: DespesasRepository,
     tripId: String? = null,
 ) : ViewModel() {
     private val editingTrip: Trip? = tripId?.let { tripRepository.getTrip(it) }
@@ -464,6 +464,94 @@ class CreateTripViewModel(
                 )
         }
         return result
+    }
+
+    fun solicitarExclusaoDaViagem() {
+        viewModelScope.launch {
+            validarExclusaoDaViagem().fold(
+                onSuccess = { viagem ->
+                    _uiState.update {
+                        it.copy(
+                            viagemParaExcluir = viagem.title,
+                            erroAoExcluirViagem = null,
+                        )
+                    }
+                },
+                onFailure = { erro ->
+                    _uiState.update {
+                        it.copy(
+                            viagemParaExcluir = null,
+                            erroAoExcluirViagem =
+                                erro.message ?: "Não foi possível verificar a viagem.",
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun fecharAvisoDeExclusao() {
+        _uiState.update {
+            it.copy(viagemParaExcluir = null, erroAoExcluirViagem = null)
+        }
+    }
+
+    fun confirmarExclusaoDaViagem() {
+        val estado = _uiState.value
+        val tripId = estado.editingTripId ?: return
+        if (estado.viagemParaExcluir == null) return
+
+        fecharAvisoDeExclusao()
+
+        tripRepository.excluirViagem(tripId).fold(
+            onSuccess = {
+                _uiState.update { it.copy(viagemExcluida = true) }
+            },
+            onFailure = { erro ->
+                _uiState.update {
+                    it.copy(
+                        erroAoExcluirViagem =
+                            erro.message ?: "Não foi possível excluir a viagem.",
+                    )
+                }
+            },
+        )
+    }
+
+    fun marcarExclusaoComoTratada() {
+        _uiState.update { it.copy(viagemExcluida = false) }
+    }
+
+    private suspend fun validarExclusaoDaViagem(): Result<Trip> {
+        val tripId = _uiState.value.editingTripId
+            ?: return Result.failure(
+                IllegalStateException("Salve a viagem antes de tentar excluí-la."),
+            )
+
+        val viagem = tripRepository.getTrip(tripId)
+            ?: return Result.failure(
+                IllegalStateException("Viagem não encontrada."),
+            )
+
+        val usuario = userRepository.currentUser.value
+        if (usuario == null || !viagem.isUserOrganizer(usuario.id, usuario.email)) {
+            return Result.failure(
+                IllegalStateException(
+                    "Apenas o criador ou um organizador pode excluir esta viagem.",
+                ),
+            )
+        }
+
+        if (despesasRepository.temDespesas(tripId)) {
+            return Result.failure(
+                IllegalStateException(
+                    "Esta viagem tem despesas cadastradas. " +
+                            "Remova as despesas antes de excluir a viagem.",
+                ),
+            )
+        }
+
+        return Result.success(viagem)
     }
 
     private fun CreateTripScreenState.withUser(user: User?): CreateTripScreenState {

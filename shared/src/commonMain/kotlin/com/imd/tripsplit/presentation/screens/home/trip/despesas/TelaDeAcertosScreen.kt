@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imd.tripsplit.presentation.theme.BackgroundLight
 import com.imd.tripsplit.presentation.theme.TextPrimaryDark
+import androidx.compose.material3.MaterialTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,21 +40,23 @@ fun TelaDeAcertosScreen(
             SnackbarHostState()
         }
 
+    val cores = MaterialTheme.colorScheme
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BackgroundLight,
+        containerColor = cores.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = "Acertos da despesa",
-                        color = TextPrimaryDark,
+                        color = cores.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
                     TextButton(onClick = onVoltar) {
-                        Text("← Voltar", color = TextPrimaryDark)
+                        Text("← Voltar", color = cores.onSurface)
                     }
                 }
             )

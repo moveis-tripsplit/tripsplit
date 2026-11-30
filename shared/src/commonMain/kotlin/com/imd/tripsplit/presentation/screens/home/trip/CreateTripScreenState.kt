@@ -25,6 +25,9 @@ data class CreateTripScreenState(
     val locallySavedTripId: String? = null,
     /** Preenchido quando a viagem foi salva e sincronizada; a tela navega e consome o evento. */
     val completedTripId: String? = null,
+    val viagemParaExcluir: String? = null,
+    val erroAoExcluirViagem: String? = null,
+    val viagemExcluida: Boolean = false,
 ) {
     val isEditing: Boolean
         get() = editingTripId != null

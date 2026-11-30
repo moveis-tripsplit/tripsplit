@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ fun CreateTripContent(
     onManageExpensesClick: () -> Unit = {},
     totalGastos: Double = 0.0,
     totalPagoOrganizador: Double = 0.0,
+    onExcluirViagemClick: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
 
@@ -175,6 +178,14 @@ fun CreateTripContent(
                 currentUserId = currentUserId,
                 errorMessage = state.participantErrorMessage,
             )
+            if (isEditing && isOrganizer) {
+                TextButton(onClick = onExcluirViagemClick) {
+                    Text(
+                        text = "Excluir viagem",
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
         }
 
         // 6. Rodapé fixo inferior

@@ -47,6 +47,13 @@ import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.TripSplitTheme
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Color
+import com.imd.tripsplit.presentation.components.TripSplitIcons
 
 @Composable
 fun HomeScreen(
@@ -110,17 +117,21 @@ fun HomeContent(
                     }
                 },
                 actions = {
-                    Text(
-                        text = "Perfil",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .clickable {
-                                    onPerfilClick()
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        fontSize = 16.sp
-                    )
+                    FilledIconButton(
+                        onClick = onPerfilClick,
+                        modifier = Modifier.padding(end = SpacingSM),
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = scheme.primaryContainer,
+                            contentColor = scheme.onPrimaryContainer,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = TripSplitIcons.User,
+                            contentDescription = "Abrir perfil",
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -139,7 +150,7 @@ fun HomeContent(
                 Text(
                     text = "+ Nova viagem",
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = Color.White, fontWeight = FontWeight.Bold,
                 )
             }
         },

@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -41,18 +42,11 @@ import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.PagamentoDespesa
 import com.imd.tripsplit.domain.model.Participant
-import com.imd.tripsplit.presentation.theme.BackgroundDark
-import com.imd.tripsplit.presentation.theme.BorderDark
-import com.imd.tripsplit.presentation.theme.ErrorDark
-import com.imd.tripsplit.presentation.theme.PrimaryDark
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
-import com.imd.tripsplit.presentation.theme.SuccessDark
 import com.imd.tripsplit.presentation.theme.SurfaceDark
-import com.imd.tripsplit.presentation.theme.TextPrimaryDark
-import com.imd.tripsplit.presentation.theme.TextSecondaryDark
 import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -74,6 +68,7 @@ fun TelaDeAcertosContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
+    val cores = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -191,7 +186,7 @@ fun TelaDeAcertosContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(BackgroundDark)
+                .background(cores.background)
                 .verticalScroll(rememberScrollState())
                 .padding(SpacingLG),
         verticalArrangement = Arrangement.spacedBy(SpacingLG)
@@ -200,9 +195,9 @@ fun TelaDeAcertosContent(
         Card(
             colors =
                 CardDefaults.cardColors(
-                    containerColor = SurfaceDark
+                    containerColor = cores.surface
                 ),
-            border = BorderStroke(1.dp, BorderDark),
+            border = BorderStroke(1.dp, cores.surfaceVariant),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -212,7 +207,7 @@ fun TelaDeAcertosContent(
             ) {
                 Text(
                     text = "Atividade: ${despesa.descricao}",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     fontWeight = FontWeight.Bold,
                     style = TripSplitTypography.titleLarge
                 )
@@ -223,13 +218,13 @@ fun TelaDeAcertosContent(
                             (despesa.valorTotal * 100).roundToLong()
                         )
                     }",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     style = TripSplitTypography.bodyMedium
                 )
 
                 Text(
                     text = "Pago inicialmente: ${pagador?.name ?: "Não informado"}",
-                    color = TextSecondaryDark,
+                    color = cores.onSurfaceVariant,
                     style = TripSplitTypography.bodyMedium
                 )
 
@@ -237,7 +232,7 @@ fun TelaDeAcertosContent(
                     Card(
                         colors =
                             CardDefaults.cardColors(
-                                containerColor = BorderDark
+                                containerColor = cores.surfaceVariant
                             ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -248,13 +243,13 @@ fun TelaDeAcertosContent(
                         ) {
                             Text(
                                 text = "Parte da pessoa pagadora nesta divisão",
-                                color = TextSecondaryDark,
+                                color = cores.onSurfaceVariant,
                                 style = TripSplitTypography.bodySmall
                             )
 
                             Text(
                                 text = formatarCentavos(valorDoPagadorCentavos),
-                                color = TextPrimaryDark,
+                                color = cores.onSurface,
                                 fontWeight = FontWeight.Bold,
                                 style = TripSplitTypography.titleLarge
                             )
@@ -267,7 +262,7 @@ fun TelaDeAcertosContent(
 
                     Text(
                         text = "PIX",
-                        color = TextPrimaryDark,
+                        color = cores.onSurface,
                         fontWeight = FontWeight.SemiBold,
                         style = TripSplitTypography.titleSmall
                     )
@@ -278,7 +273,7 @@ fun TelaDeAcertosContent(
                     ) {
                         Text(
                             text = pagador?.contactOrPix.orEmpty(),
-                            color = TextSecondaryDark,
+                            color = cores.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                             style = TripSplitTypography.bodyMedium
                         )
@@ -296,11 +291,11 @@ fun TelaDeAcertosContent(
                                 }
                             },
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, PrimaryDark),
+                            border = BorderStroke(1.dp, cores.outlineVariant),
                             colors =
                                 ButtonDefaults.outlinedButtonColors(
-                                    containerColor = PrimaryDark,
-                                    contentColor = PrimaryDark
+                                    containerColor = cores.primary,
+                                    contentColor = cores.onPrimary
                                 )
                         ) {
                             Text("Copiar")
@@ -314,9 +309,9 @@ fun TelaDeAcertosContent(
         Card(
             colors =
                 CardDefaults.cardColors(
-                    containerColor = SurfaceDark
+                    containerColor = cores.surface
                 ),
-            border = BorderStroke(1.dp, BorderDark),
+            border = BorderStroke(1.dp, cores.surfaceVariant),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -326,7 +321,7 @@ fun TelaDeAcertosContent(
             ) {
                 Text(
                     text = "Resumo dos pagamentos",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     fontWeight = FontWeight.Bold,
                     style = TripSplitTypography.titleMedium
                 )
@@ -334,13 +329,13 @@ fun TelaDeAcertosContent(
                 LinhaResumo(
                     titulo = "Total recebido",
                     valor = formatarCentavos(totalRecebido),
-                    cor = SuccessDark
+                    cor = cores.secondary
                 )
 
                 LinhaResumo(
                     titulo = "Falta receber",
                     valor = formatarCentavos(totalPendente),
-                    cor = if (totalPendente > 0) ErrorDark else SuccessDark
+                    cor = if (totalPendente > 0) cores.error else cores.secondary
                 )
             }
         }
@@ -348,7 +343,7 @@ fun TelaDeAcertosContent(
         // PARTICIPANTES
         Text(
             text = "Quem deve pagar",
-            color = TextPrimaryDark,
+            color = cores.onSurface,
             fontWeight = FontWeight.Bold,
             style = TripSplitTypography.titleMedium
         )
@@ -356,7 +351,7 @@ fun TelaDeAcertosContent(
         if (resumos.isEmpty()) {
             Text(
                 text = "Não há participantes com valores a pagar nesta despesa.",
-                color = TextSecondaryDark,
+                color = cores.onSurfaceVariant,
                 style = TripSplitTypography.bodyMedium
             )
         }
@@ -366,9 +361,9 @@ fun TelaDeAcertosContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors =
                     CardDefaults.cardColors(
-                        containerColor = SurfaceDark
+                        containerColor = cores.surface
                     ),
-                border = BorderStroke(1.dp, BorderDark),
+                border = BorderStroke(1.dp, cores.surfaceVariant),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(
@@ -377,7 +372,7 @@ fun TelaDeAcertosContent(
                 ) {
                     Text(
                         text = resumo.participante.name,
-                        color = TextPrimaryDark,
+                        color = cores.onSurface,
                         fontWeight = FontWeight.Bold,
                         style = TripSplitTypography.titleSmall
                     )
@@ -386,7 +381,7 @@ fun TelaDeAcertosContent(
                         text = "Deve pagar a ${
                             pagador?.name ?: "pessoa pagadora"
                         }: ${formatarCentavos(resumo.devidoCentavos)}",
-                        color = TextPrimaryDark,
+                        color = cores.onSurface,
                         style = TripSplitTypography.bodyMedium
                     )
 
@@ -394,7 +389,7 @@ fun TelaDeAcertosContent(
                         text = "Já pagou: ${
                             formatarCentavos(resumo.pagoCentavos)
                         }",
-                        color = TextSecondaryDark,
+                        color = cores.onSurfaceVariant,
                         style = TripSplitTypography.bodyMedium
                     )
 
@@ -404,9 +399,9 @@ fun TelaDeAcertosContent(
                         }",
                         color =
                             if (resumo.restanteCentavos > 0) {
-                                ErrorDark
+                                cores.error
                             } else {
-                                SuccessDark
+                                cores.secondary
                             },
                         fontWeight = FontWeight.SemiBold,
                         style = TripSplitTypography.bodyMedium
@@ -415,7 +410,7 @@ fun TelaDeAcertosContent(
                     if (resumo.restanteCentavos == 0L) {
                         Text(
                             text = "Pagamento concluído",
-                            color = SuccessDark,
+                            color = cores.secondary,
                             fontWeight = FontWeight.Bold,
                             style = TripSplitTypography.bodyMedium
                         )
@@ -431,15 +426,14 @@ fun TelaDeAcertosContent(
                                 },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, PrimaryDark),
+                                border = BorderStroke(1.dp, cores.primary),
                                 colors =
                                     ButtonDefaults.outlinedButtonColors(
-                                        containerColor = PrimaryDark,
-                                        contentColor = PrimaryDark
+                                        containerColor = cores.primary,
+                                        contentColor = cores.onPrimary
                                     )
                             ) {
-                                Text("Pagamento parcial")
-                            }
+                                Text("Pagamento parcial", color = Color.White, fontWeight = FontWeight.Bold)                            }
 
                             Button(
                                 onClick = {
@@ -452,12 +446,11 @@ fun TelaDeAcertosContent(
                                 shape = RoundedCornerShape(10.dp),
                                 colors =
                                     ButtonDefaults.buttonColors(
-                                        containerColor = SuccessDark,
-                                        contentColor = SuccessDark
+                                        containerColor = cores.secondary,
+                                        contentColor = cores.onSecondary
                                     )
                             ) {
-                                Text("Marcar como pago")
-                            }
+                                Text("Marcar como pago", color = Color.White, fontWeight = FontWeight.Bold)                            }
                         }
                     }
 
@@ -469,7 +462,7 @@ fun TelaDeAcertosContent(
                     if (pagamentosDesteParticipante.isNotEmpty()) {
                         Text(
                             text = "Histórico de pagamentos",
-                            color = TextPrimaryDark,
+                            color = cores.onSurface,
                             fontWeight = FontWeight.SemiBold,
                             style = TripSplitTypography.titleSmall
                         )
@@ -481,7 +474,7 @@ fun TelaDeAcertosContent(
                             ) {
                                 Text(
                                     text = formatarMoeda(pagamento.valor),
-                                    color = TextSecondaryDark,
+                                    color = cores.onSurfaceVariant,
                                     modifier = Modifier.weight(1f),
                                     style = TripSplitTypography.bodyMedium
                                 )
@@ -492,11 +485,11 @@ fun TelaDeAcertosContent(
                                     },
                                     colors =
                                         ButtonDefaults.outlinedButtonColors(
-                                            containerColor = PrimaryDark,
-                                            contentColor = PrimaryDark
+                                            containerColor = cores.primary,
+                                            contentColor = cores.onPrimary
                                         )
                                 ) {
-                                    Text("Desfazer")
+                                    Text("Desfazer", color = Color.White, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -513,14 +506,14 @@ fun TelaDeAcertosContent(
                 participanteParaPagamento = null
                 valorPagamentoTexto = ""
             },
-            containerColor = SurfaceDark,
-            titleContentColor = TextPrimaryDark,
-            textContentColor = TextSecondaryDark,
+            containerColor = cores.surface,
+            titleContentColor = cores.onSurface,
+            textContentColor = cores.onSurfaceVariant,
             shape = RoundedCornerShape(20.dp),
             title = {
                 Text(
                     text = "Registrar pagamento parcial",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     style = TripSplitTypography.titleLarge
                 )
             },
@@ -530,7 +523,7 @@ fun TelaDeAcertosContent(
                 ) {
                     Text(
                         text = "Informe quanto ${participanteParaPagamento?.name} pagou.",
-                        color = TextSecondaryDark,
+                        color = cores.onSurfaceVariant,
                         style = TripSplitTypography.bodyMedium
                     )
 
@@ -542,29 +535,13 @@ fun TelaDeAcertosContent(
                         label = {
                             Text(
                                 "Valor recebido (R$)",
-                                color = TextSecondaryDark
+                                color = cores.onSurfaceVariant
                             )
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
-                        colors =
-                            OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedLabelColor = PrimaryDark,
-                                unfocusedLabelColor = TextSecondaryDark,
-                                cursorColor = Color.White,
-                                focusedBorderColor = PrimaryDark,
-                                unfocusedBorderColor = BorderDark,
-                                focusedContainerColor = SurfaceDark,
-                                unfocusedContainerColor = SurfaceDark,
-                                disabledTextColor = TextSecondaryDark,
-                                disabledBorderColor = BorderDark
-                            ),
-                        textStyle =
-                            TripSplitTypography.bodyMedium.copy(
-                                color = Color.White
-                            )
+                        colors = OutlinedTextFieldDefaults.colors(),
+                        textStyle = TripSplitTypography.bodyMedium.copy(color = cores.onSurface),
                     )
                 }
             },
@@ -603,12 +580,11 @@ fun TelaDeAcertosContent(
                     },
                     colors =
                         ButtonDefaults.outlinedButtonColors(
-                            containerColor = PrimaryDark,
-                            contentColor = PrimaryDark
+                            containerColor = cores.primary,
+                            contentColor = cores.onPrimary
                         )
                 ) {
-                    Text("Registrar")
-                }
+                    Text("Registrar", color = Color.White, fontWeight = FontWeight.Bold)                }
             },
             dismissButton = {
                 TextButton(
@@ -618,12 +594,11 @@ fun TelaDeAcertosContent(
                     },
                     colors =
                         ButtonDefaults.outlinedButtonColors(
-                            containerColor = ErrorDark,
-                            contentColor = ErrorDark
+                            containerColor = cores.error,
+                            contentColor = cores.onError
                         )
                 ) {
-                    Text("Cancelar")
-                }
+                    Text("Cancelar", color = Color.White, fontWeight = FontWeight.Bold)                }
             }
         )
     }
@@ -634,14 +609,14 @@ fun TelaDeAcertosContent(
             onDismissRequest = {
                 pagamentoParaDesfazer = null
             },
-            containerColor = SurfaceDark,
-            titleContentColor = TextPrimaryDark,
-            textContentColor = TextSecondaryDark,
+            containerColor = cores.surface,
+            titleContentColor = cores.onSurface,
+            textContentColor = cores.onSurfaceVariant,
             shape = RoundedCornerShape(20.dp),
             title = {
                 Text(
                     text = "Desfazer pagamento?",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     fontWeight = FontWeight.Bold,
                     style = TripSplitTypography.titleLarge
                 )
@@ -651,7 +626,7 @@ fun TelaDeAcertosContent(
                     text = "Tem certeza de que deseja desfazer o pagamento de ${
                         formatarMoeda(pagamentoParaDesfazer!!.valor)
                     }? O valor voltará a ficar pendente.",
-                    color = TextSecondaryDark,
+                    color = cores.onSurfaceVariant,
                     style = TripSplitTypography.bodyMedium
                 )
             },
@@ -675,11 +650,11 @@ fun TelaDeAcertosContent(
                     },
                     colors =
                         ButtonDefaults.outlinedButtonColors(
-                            containerColor = SuccessDark,
-                            contentColor = SuccessDark
+                            containerColor = cores.secondary,
+                            contentColor = cores.onSecondary
                         )
                 ) {
-                    Text("Sim, desfazer")
+                    Text("Sim, desfazer", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -689,11 +664,11 @@ fun TelaDeAcertosContent(
                     },
                     colors =
                         ButtonDefaults.outlinedButtonColors(
-                            containerColor = ErrorDark,
-                            contentColor = ErrorDark
+                            containerColor = cores.error,
+                            contentColor = cores.error
                         )
                 ) {
-                    Text("Cancelar")
+                    Text("Cancelar", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -712,7 +687,7 @@ private fun LinhaResumo(
     ) {
         Text(
             text = titulo,
-            color = TextSecondaryDark,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = TripSplitTypography.bodyMedium
         )
 
