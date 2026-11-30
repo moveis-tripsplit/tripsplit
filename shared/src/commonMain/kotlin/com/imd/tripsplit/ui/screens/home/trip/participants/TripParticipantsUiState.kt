@@ -1,5 +1,6 @@
 package com.imd.tripsplit.ui.screens.home.trip.participants
 
+import com.imd.tripsplit.model.Trip
 import com.imd.tripsplit.ui.screens.home.trip.TripParticipant
 
 data class TripParticipantsUiState(
@@ -12,6 +13,10 @@ data class TripParticipantsUiState(
     val isAddModalOpen: Boolean = false,
     val editingParticipant: TripParticipant? = null,
     val deletingParticipant: TripParticipant? = null,
+    val trip: Trip? = null,
+    val currentUserId: String? = null,
+    val isUserCreator: Boolean = false,
+    val isUserOrganizer: Boolean = false,
 )
 
 sealed interface TripParticipantsAction {

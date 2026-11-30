@@ -22,14 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.imd.tripsplit.data.TripRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.AddParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.DeleteParticipantDialog
 import com.imd.tripsplit.ui.screens.home.trip.components.participants.EditParticipantDialog
@@ -46,13 +46,12 @@ fun TripDetailsScreen(
     tripId: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TripParticipantsViewModel = remember { TripParticipantsViewModel() },
+    viewModel: TripParticipantsViewModel = viewModel { TripParticipantsViewModel() },
 ) {
-    val trip = remember(tripId) { TripRepository.getTrip(tripId) }
-    val currentUser by com.imd.tripsplit.data.LocalDataManager.currentUser.collectAsState()
-    val isUserCreator = trip != null && trip.isUserCreator(currentUser?.id, currentUser?.email)
-    val isUserOrganizer = trip != null && trip.isUserOrganizer(currentUser?.id, currentUser?.email)
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val trip = uiState.trip
+    val isUserCreator = uiState.isUserCreator
+    val isUserOrganizer = uiState.isUserOrganizer
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(tripId) {
@@ -186,7 +185,7 @@ fun TripDetailsScreen(
                 onDeleteParticipant = { viewModel.onAction(TripParticipantsAction.OpenDeleteConfirmation(it)) },
                 isOrganizer = isUserOrganizer,
                 isCreator = isUserCreator,
-                currentUserId = currentUser?.id,
+                currentUserId = uiState.currentUserId,
                 errorMessage = uiState.errorMessage,
             )
 
