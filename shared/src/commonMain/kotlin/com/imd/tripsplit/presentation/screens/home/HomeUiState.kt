@@ -12,6 +12,8 @@ data class HomeUiState(
     val viagens: UiState<List<Trip>> = UiState.Carregando,
     val selectedFilter: TripFilter = TripFilter.ALL,
     val summaryTrip: Trip? = null,
+    /** Aviso de falha de rede exibido sobre a lista quando há dados salvos no aparelho. */
+    val avisoDeRede: String? = null,
 )
 
 /**

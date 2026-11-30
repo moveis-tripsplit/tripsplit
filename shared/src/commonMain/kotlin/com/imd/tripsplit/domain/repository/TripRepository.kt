@@ -15,6 +15,13 @@ interface TripRepository {
 
     // --- VIAGENS ---
 
+    /**
+     * Busca as viagens no backend e atualiza os dados locais (e, portanto, [trips]).
+     * Em caso de falha, os dados locais são mantidos e o resultado traz uma
+     * [com.imd.tripsplit.domain.error.FalhaDeRede].
+     */
+    suspend fun refreshTrips(): Result<List<Trip>>
+
     fun addTrip(trip: Trip)
 
     fun getTrip(id: String): Trip?
@@ -46,6 +53,10 @@ interface TripRepository {
         activityId: String,
     ): Result<Unit>
 
+    /**
+     * Envia a viagem e as alterações pendentes do roteiro ao backend.
+     * Falhas de rede chegam como [com.imd.tripsplit.domain.error.FalhaDeRede].
+     */
     suspend fun syncPendingActivities(
         tripId: String,
         requesterUserId: String?,

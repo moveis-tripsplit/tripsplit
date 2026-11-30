@@ -15,6 +15,7 @@ import com.imd.tripsplit.domain.validation.activityDateError
 import com.imd.tripsplit.domain.validation.tripDateRange
 import com.imd.tripsplit.presentation.mapper.toParticipant
 import com.imd.tripsplit.presentation.mapper.toUiState
+import com.imd.tripsplit.presentation.state.mensagemAoSalvar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -372,13 +373,9 @@ class CreateTripViewModel(
                 if (result.isSuccess) {
                     _uiState.update { it.copy(completedTripId = savedTripId) }
                 } else {
-                    val detail = result.exceptionOrNull()?.message.orEmpty()
-                    _uiState.update {
-                        it.copy(
-                            activitySyncError =
-                                "A viagem foi salva neste aparelho. A sincronização do roteiro ficou pendente. $detail",
-                        )
-                    }
+                    // Os dados do formulário continuam na tela; o aviso depende do tipo de falha.
+                    val erro = result.exceptionOrNull() ?: IllegalStateException()
+                    _uiState.update { it.copy(activitySyncError = mensagemAoSalvar(erro)) }
                 }
             } finally {
                 _uiState.update { it.copy(isSavingTrip = false) }
