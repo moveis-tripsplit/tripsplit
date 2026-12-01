@@ -9,7 +9,7 @@
 [moveis-tripsplit/tripsplit](https://github.com/moveis-tripsplit/tripsplit)\
 **Quadro de tarefas:** [GitHub
 Projects](https://github.com/users/moveis-tripsplit/projects)\
-**Versão deste documento:** 1.1\
+**Versão deste documento:** 1.2\
 **Status:** Em desenvolvimento\
 **Última revisão:** Novembro de 2026
 
@@ -17,6 +17,64 @@ Projects](https://github.com/users/moveis-tripsplit/projects)\
 > TripSplit e descreve a organização planejada do projeto.
 > A documentação não considera uma funcionalidade
 > concluída apenas por ela estar especificada aqui.
+
+------------------------------------------------------------------------
+
+## Início rápido (Android)
+
+Para ver o app rodando no emulador Android em poucos minutos. Detalhes e
+outras plataformas na [seção 14](#14-configuração-e-execução).
+
+**Antes de começar:** Android Studio instalado, com o **Android SDK 37**
+(SDK Manager → *SDK Platforms* → Android API 37) e um emulador criado
+(Device Manager, API 24 ou mais). O Android Studio já traz um JDK
+compatível.
+
+1.  **Clone o repositório e abra a pasta no Android Studio.** Espere a
+    sincronização do Gradle terminar (a primeira leva alguns minutos). O
+    Android Studio cria o `local.properties` com o caminho do SDK.
+
+    ``` bash
+    git clone https://github.com/moveis-tripsplit/tripsplit.git
+    ```
+
+2.  **Suba o backend** num terminal, na raiz do projeto, e deixe-o
+    aberto. Ele já começa com viagens de exemplo.
+
+    ``` powershell
+    .\gradlew.bat :server:run     # Windows
+    ./gradlew :server:run         # Linux/macOS
+    ```
+
+3.  **Inicie o emulador** pelo Device Manager.
+
+4.  **Instale e abra o app:** escolha a configuração `androidApp` e
+    clique em *Run* (▶). Pelo terminal:
+
+    ``` powershell
+    .\gradlew.bat :androidApp:installDebug
+    ```
+
+    Depois, abra o TripSplit na lista de apps do emulador.
+
+5.  **Crie uma conta** na tela de cadastro e entre no app.
+
+> \[!TIP\] Se preferir não compilar, baixe o APK de debug na página de
+> [Releases](https://github.com/moveis-tripsplit/tripsplit/releases) e
+> arraste-o para a janela do emulador. O backend (passo 2) continua
+> necessário.
+
+**Problemas comuns:**
+
+-   *"SDK location not found"* ou *"failed to find target android-37"*:
+    instale o SDK 37 pelo SDK Manager, ou crie o `local.properties` com
+    `sdk.dir=<caminho do SDK>`.
+-   *"Sem conexão com o servidor"* no app: o backend do passo 2 não está
+    rodando. O emulador acessa o computador por `10.0.2.2:8080`.
+-   Em aparelho físico, veja a [seção 14.4](#144-executar-por-plataforma).
+
+A arquitetura e o gerenciamento de estado estão explicados em
+[`docs/arquitetura.md`](docs/arquitetura.md).
 
 ------------------------------------------------------------------------
 
@@ -666,6 +724,10 @@ Koin.**
 -   **Injeção de dependência:** `dataModule` e `presentationModule`, em
     `di/AppModule.kt`, iniciados uma única vez por `initKoin()`.
 
+O diagrama de camadas, o fluxo de estado e a justificativa dessas escolhas
+(por que `StateFlow`, `UiState` selado, Koin e as alternativas descartadas)
+estão em [`docs/arquitetura.md`](docs/arquitetura.md).
+
 ### 7.5 Versões das ferramentas
 
 Valores conferidos em `gradle/libs.versions.toml`,
@@ -701,7 +763,9 @@ plataforma e um módulo compartilhado.
 
 ``` text
 tripsplit/
-├── .github/workflows/ci-verde.yaml   # CI: ktlint, detekt e build Android
+├── .github/workflows/
+│   ├── ci-verde.yaml                 # CI: ktlint, detekt, testes e build Android
+│   └── release.yaml                  # Release: APK de debug anexado a cada tag v*
 ├── androidApp/                       # Ponto de entrada Android
 ├── desktopApp/                       # Ponto de entrada Desktop JVM
 ├── iosApp/                           # Projeto Xcode (ponto de entrada iOS)
@@ -725,7 +789,7 @@ tripsplit/
 │       ├── jvmMain/
 │       └── jvmTest/
 ├── config/detekt/detekt.yml
-├── docs/                             # Design System, proposta, telas
+├── docs/                             # Arquitetura, Design System, proposta, telas
 ├── gradle/
 │   ├── libs.versions.toml
 │   └── wrapper/
@@ -1220,11 +1284,27 @@ O repositório possui uma verificação obrigatória de CI identificada como
 | Concorrência | Uma nova execução cancela a anterior da mesma branch |
 | Passo 1 | `./gradlew ktlintCheck`: estilo de código (`.editorconfig`, máximo de 200 colunas) |
 | Passo 2 | `./gradlew detekt`: análise estática (`config/detekt/detekt.yml`, máximo de 120 colunas) |
-| Passo 3 | `./gradlew :androidApp:assembleDebug`: compilação do app Android |
+| Passo 3 | `./gradlew :shared:jvmTest :server:test`: testes do módulo compartilhado (incluindo o `ArchitectureTest`) e do backend |
+| Passo 4 | `./gradlew :androidApp:assembleDebug`: compilação do app Android |
 
-**Atenção:** o CI não executa os testes. Rode `:shared:jvmTest` e
-`:server:test` antes de abrir um Pull Request. Para corrigir o estilo
-automaticamente, use `./gradlew ktlintFormat`.
+Para corrigir o estilo automaticamente, use `./gradlew ktlintFormat`.
+
+### 13.5 Release com APK de debug
+
+O workflow `.github/workflows/release.yaml` roda quando uma tag no formato
+`v*` é enviada. Ele executa os testes, gera o `assembleDebug` e cria uma
+release no GitHub com o arquivo `tripsplit-<tag>-debug.apk` anexado.
+
+``` bash
+git checkout main && git pull
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+A release aparece em
+[Releases](https://github.com/moveis-tripsplit/tripsplit/releases) quando o
+workflow termina. O APK aponta para o backend em `10.0.2.2:8080`, então
+funciona no emulador com o `:server:run` rodando no computador.
 
 ------------------------------------------------------------------------
 
@@ -1303,8 +1383,12 @@ Comandos registrados para as configurações do projeto:
 **Android**
 
 ``` powershell
-.\gradlew.bat :androidApp:assembleDebug
+.\gradlew.bat :androidApp:assembleDebug   # gera o APK em androidApp/build/outputs/apk/debug/
+.\gradlew.bat :androidApp:installDebug    # gera e instala no emulador ou aparelho conectado
 ```
+
+Também é possível rodar pelo Android Studio, escolhendo a configuração
+`androidApp` e clicando em *Run*.
 
 **Desktop JVM**
 
@@ -1449,7 +1533,10 @@ exigência de aprovação e o modelo de Pull Request.
 -   [x] O CU06 (cobrar dívida) está implementado (seção 12.4).
 -   [x] O Design System utiliza azul, verde e laranja como cores
     principais.
--   [x] O CI verifica ktlint, detekt e o build Android (seção 13.4).
+-   [x] O CI verifica ktlint, detekt, os testes e o build Android (seção 13.4).
+-   [x] Cada tag `v*` gera uma release com o APK de debug (seção 13.5).
+-   [x] A arquitetura e o gerenciamento de estado estão documentados em
+    `docs/arquitetura.md`.
 -   [x] O projeto utiliza GitHub e fluxo de branches por
     funcionalidade/correção.
 -   [x] Há referência a casos de uso CU01--CU14.
@@ -1506,7 +1593,7 @@ exigência de aprovação e o modelo de Pull Request.
     a algum papel (seção 3.2).
 -   [ ] **TO DO:** Autenticação no backend e armazenamento seguro de
     senhas.
--   [ ] **TO DO:** Executar os testes no CI.
+-   [x] Executar os testes no CI (seção 13.4).
 
 ------------------------------------------------------------------------
 
@@ -1515,6 +1602,7 @@ exigência de aprovação e o modelo de Pull Request.
 | Versão | Data | Alterações |
 |---|---|---|
 | 1.0 | Novembro de 2026 | Primeira versão da documentação. |
+| 1.2 | 30/11/2026 | Início rápido no topo, `docs/arquitetura.md` (camadas e gerenciamento de estado), testes no CI (seção 13.4) e release com APK de debug (seção 13.5). |
 | 1.1 | 30/11/2026 | Documentação atualizada com o que já está implementado: arquitetura em camadas com Koin, backend Ktor e Ktor Client, persistência, permissões, modos de divisão, arredondamento, Pix, rotas, testes, CI, versões e CU06 (cobrar dívida). Corrigido o nome de um integrante na seção 15.1. |
 
 ------------------------------------------------------------------------
@@ -1523,6 +1611,8 @@ exigência de aprovação e o modelo de Pull Request.
 
 Os seguintes documentos podem detalhar aspectos específicos do projeto:
 
+-   [`docs/arquitetura.md`](docs/arquitetura.md) --- diagrama de
+    camadas, fluxo de estado e justificativa das decisões de arquitetura.
 -   [`docs/designSystem.md`](docs/designSystem.md) --- identidade
     visual, tokens e componentes.
 -   [`docs/proposta.md`](docs/proposta.md) --- proposta inicial do
