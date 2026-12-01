@@ -98,6 +98,7 @@ A arquitetura e o gerenciamento de estado estão explicados em
     desenvolvimento](#15-organização-da-equipe-e-desenvolvimento)
 16. [Estado atual e pendências](#16-estado-atual-e-pendências)
 17. [Histórico de alterações](#17-histórico-de-alterações)
+18. [Link do Video de apresentação sprint 2](#17-Link-de-apresentação)
 
 ------------------------------------------------------------------------
 
@@ -1627,10 +1628,6 @@ Os seguintes documentos podem detalhar aspectos específicos do projeto:
 
 ------------------------------------------------------------------------
 
-*TripSplit --- Projeto acadêmico de Desenvolvimento para Dispositivos
-Móveis.*
+## 18. LINK DE APRESENAÇÃO
 
-> **Manutenção:** manter este documento alinhado ao código e às decisões
-> da equipe. Ao concluir uma funcionalidade, atualizar sua situação e
-> substituir os itens `TO DO` correspondentes por informações
-> verificadas.
+https://www.canva.com/design/DAHYG07hvJc/T3krxR3Ze3sWaHvcp8hOGw/edit
