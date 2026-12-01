@@ -711,7 +711,12 @@ tripsplit/
 │       └── test/kotlin/com/imd/tripsplit/server/
 ├── shared/                           # Código multiplataforma
 │   └── src/
-│       ├── commonMain/
+│       ├── commonMain/kotlin/com/imd/tripsplit/
+│       │   ├── App.kt                # Raiz Compose (tema + navegação)
+│       │   ├── di/                   # Módulos do Koin
+│       │   ├── domain/               # Modelos, regras e contratos de repositório
+│       │   ├── data/                 # Repositórios, clientes Ktor e dados locais
+│       │   └── presentation/         # Telas, ViewModels e estados
 │       ├── commonTest/
 │       ├── androidMain/
 │       ├── androidHostTest/
