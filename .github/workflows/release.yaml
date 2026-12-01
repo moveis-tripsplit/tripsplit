@@ -1,0 +1,53 @@
+name: Release
+
+# Gera o APK de debug e o anexa a uma release do GitHub sempre que uma tag
+# no formato v* (por exemplo, v1.0.0) é enviada ao repositório.
+
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+jobs:
+  apk-debug:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: run tests
+        run: ./gradlew :shared:jvmTest :server:test
+
+      - name: build debug APK
+        run: ./gradlew :androidApp:assembleDebug
+
+      - name: rename APK
+        run: |
+          mkdir -p dist
+          cp androidApp/build/outputs/apk/debug/*.apk "dist/tripsplit-${GITHUB_REF_NAME}-debug.apk"
+
+      - name: create release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+          body: |
+            APK de debug do TripSplit gerado a partir da tag `${{ github.ref_name }}`.
+
+            **Como usar:** instale o APK num emulador Android (API 24 ou mais) e
+            suba o backend no computador com `./gradlew :server:run`. O app procura
+            o backend em `http://10.0.2.2:8080`, que é o endereço do computador visto
+            de dentro do emulador. Em aparelho físico, veja a seção 14.4 do README.
