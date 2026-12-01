@@ -40,5 +40,8 @@ jobs:
       - name: run detekt
         run: ./gradlew detekt
 
+      - name: run tests
+        run: ./gradlew :shared:jvmTest :server:test
+
       - name: compile project
         run: ./gradlew :androidApp:assembleDebug
