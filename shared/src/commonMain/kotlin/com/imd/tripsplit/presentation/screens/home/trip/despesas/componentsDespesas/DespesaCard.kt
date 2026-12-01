@@ -14,6 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,16 +33,10 @@ import androidx.compose.ui.unit.sp
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.OrigemDespesa
 import com.imd.tripsplit.domain.model.Participant
-import com.imd.tripsplit.presentation.theme.BorderDark
-import com.imd.tripsplit.presentation.theme.ErrorDark
-import com.imd.tripsplit.presentation.theme.PrimaryDark
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
-import com.imd.tripsplit.presentation.theme.SurfaceDark
-import com.imd.tripsplit.presentation.theme.TextPrimaryDark
-import com.imd.tripsplit.presentation.theme.TextSecondaryDark
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -53,6 +48,8 @@ fun DespesaCard(
     onEditar: () -> Unit,
     onExcluir: () -> Unit
 ) {
+    val cores = MaterialTheme.colorScheme
+
     var mostrarConfirmacaoExclusao by remember(despesa.id) {
         mutableStateOf(false)
     }
@@ -72,13 +69,13 @@ fun DespesaCard(
         modifier = Modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
-                containerColor = SurfaceDark
+                containerColor = cores.surface
             ),
         shape = RoundedCornerShape(16.dp),
         border =
             BorderStroke(
                 1.dp,
-                BorderDark
+                cores.outlineVariant
             )
     ) {
         Column(
@@ -97,7 +94,7 @@ fun DespesaCard(
                     text = despesa.descricao,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -107,7 +104,7 @@ fun DespesaCard(
                     text = formatarMoeda(despesa.valorTotal),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PrimaryDark
+                    color = cores.onSurface
                 )
             }
 
@@ -116,7 +113,7 @@ fun DespesaCard(
             // AVISO DE CONTA QUITADA
             if (contaQuitada) {
                 Surface(
-                    color = Color(0xFF14532D),
+                    color = cores.tertiaryContainer,
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
@@ -128,7 +125,7 @@ fun DespesaCard(
                             ),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFFBBF7D0)
+                        color = cores.onTertiaryContainer
                     )
                 }
             }
@@ -137,13 +134,13 @@ fun DespesaCard(
                 Text(
                     text = "Pago por: ${pagador?.name ?: "Não informado"}",
                     fontSize = 14.sp,
-                    color = TextPrimaryDark
+                    color = cores.onSurface
                 )
 
                 Text(
                     text = "${despesa.participantesIds.size} participante(s) na divisão",
                     fontSize = 12.sp,
-                    color = TextSecondaryDark
+                    color = cores.onSurfaceVariant
                 )
 
                 Row(
@@ -154,14 +151,14 @@ fun DespesaCard(
                     OutlinedButton(
                         onClick = onVerAcertos,
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, BorderDark),
+                        border = BorderStroke(1.dp, cores.outlineVariant),
                         colors =
                             ButtonDefaults.outlinedButtonColors(
-                                containerColor = PrimaryDark,
-                                contentColor = PrimaryDark,
+                                containerColor = cores.primary,
+                                contentColor = cores.primary,
                             )
                     ) {
-                        Text("Ver acertos")
+                        Text("Ver acertos", color = Color.White, fontWeight = FontWeight.Bold)
                     }
 
                     Spacer(modifier = Modifier.width(SpacingXS))
@@ -170,14 +167,18 @@ fun DespesaCard(
                         onClick = onEditar,
                         enabled = !contaQuitada,
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, BorderDark),
+                        border = BorderStroke(1.dp, cores.outlineVariant),
                         colors =
                             ButtonDefaults.outlinedButtonColors(
-                                containerColor = PrimaryDark,
-                                contentColor = PrimaryDark
+                                containerColor = cores.primary,
+                                contentColor = cores.primary
                             )
                     ) {
-                        Text("Editar")
+                        Text(
+                            "Editar",
+                            color = if (contaQuitada) cores.onSurfaceVariant else Color.White,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
 
                     Spacer(modifier = Modifier.width(SpacingXS))
@@ -187,21 +188,21 @@ fun DespesaCard(
                             mostrarConfirmacaoExclusao = true
                         },
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, BorderDark),
+                        border = BorderStroke(1.dp, cores.outlineVariant),
                         colors =
                             ButtonDefaults.outlinedButtonColors(
-                                containerColor = ErrorDark,
-                                contentColor = ErrorDark
+                                containerColor = cores.error,
+                                contentColor = cores.onError,
                             )
                     ) {
-                        Text("Excluir")
+                        Text("Excluir", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
                 Text(
                     text = "Despesa vinculada ao roteiro da viagem",
                     fontSize = 12.sp,
-                    color = TextSecondaryDark
+                    color = cores.onSurfaceVariant
                 )
             }
         }
@@ -217,14 +218,14 @@ fun DespesaCard(
                     text = "Excluir despesa?",
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
-                    color = TextPrimaryDark
+                    color = cores.onSurface
                 )
             },
             text = {
                 Text(
                     text = "Tem certeza de que deseja excluir a despesa \"${despesa.descricao}\"? Essa ação não poderá ser desfeita.",
                     fontSize = 14.sp,
-                    color = TextSecondaryDark
+                    color = cores.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -234,12 +235,11 @@ fun DespesaCard(
                         onExcluir()
                     },
                     colors =
-                        ButtonDefaults.outlinedButtonColors(
-                            containerColor = ErrorDark,
-                            contentColor = ErrorDark
-                        )
+                        ButtonDefaults.textButtonColors(
+                            containerColor = cores.errorContainer,
+                        ),
                 ) {
-                    Text("Excluir")
+                    Text("Excluir", color = cores.onErrorContainer)
                 }
             },
             dismissButton = {
@@ -247,18 +247,13 @@ fun DespesaCard(
                     onClick = {
                         mostrarConfirmacaoExclusao = false
                     },
-                    colors =
-                        ButtonDefaults.outlinedButtonColors(
-                            containerColor = PrimaryDark,
-                            contentColor = PrimaryDark
-                        )
                 ) {
-                    Text("Cancelar")
+                    Text("Cancelar", color = cores.onSurface)
                 }
             },
-            containerColor = SurfaceDark,
-            titleContentColor = TextPrimaryDark,
-            textContentColor = TextSecondaryDark,
+            containerColor = cores.surface,
+            titleContentColor = cores.onSurface,
+            textContentColor = cores.onSurfaceVariant,
             shape = RoundedCornerShape(20.dp)
         )
     }
@@ -311,6 +306,7 @@ private fun verificarContaQuitada(despesa: Despesa): Boolean {
 
 @Composable
 private fun OrigemDespesaBadge(origem: OrigemDespesa) {
+    val cores = MaterialTheme.colorScheme
     val texto =
         when (origem) {
             OrigemDespesa.MANUAL -> "Manual"
@@ -319,14 +315,14 @@ private fun OrigemDespesaBadge(origem: OrigemDespesa) {
 
     val backgroundColor =
         when (origem) {
-            OrigemDespesa.MANUAL -> Color(0xFF14532D)
-            OrigemDespesa.ROTEIRO -> Color(0xFF1E3A8A)
+            OrigemDespesa.MANUAL -> cores.tertiaryContainer
+            OrigemDespesa.ROTEIRO -> cores.primaryContainer
         }
 
     val contentColor =
         when (origem) {
-            OrigemDespesa.MANUAL -> Color(0xFFBBF7D0)
-            OrigemDespesa.ROTEIRO -> Color(0xFFDBEAFE)
+            OrigemDespesa.MANUAL -> cores.onTertiaryContainer
+            OrigemDespesa.ROTEIRO -> cores.onPrimaryContainer
         }
 
     Surface(

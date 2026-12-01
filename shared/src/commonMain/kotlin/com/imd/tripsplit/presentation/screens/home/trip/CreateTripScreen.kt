@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imd.tripsplit.presentation.components.PendenciasDaViagemCard
 import com.imd.tripsplit.presentation.screens.home.trip.components.AddActivityDialog
+import com.imd.tripsplit.presentation.screens.home.trip.components.DeleteTripDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.AddParticipantDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.DeleteParticipantDialog
 import com.imd.tripsplit.presentation.screens.home.trip.components.participants.EditParticipantDialog
@@ -33,6 +34,35 @@ fun CreateTripScreen(
 ) {
     val screenState by viewModel.uiState.collectAsStateWithLifecycle()
     val state = screenState.form
+
+    if (screenState.viagemExcluida) {
+        LaunchedEffect(Unit) {
+            viewModel.marcarExclusaoComoTratada()
+            onBackClick()
+        }
+        return
+    }
+
+    screenState.viagemParaExcluir?.let { titulo ->
+        DeleteTripDialog(
+            tripTitle = titulo,
+            onDismiss = viewModel::fecharAvisoDeExclusao,
+            onConfirm = viewModel::confirmarExclusaoDaViagem,
+        )
+    }
+
+    screenState.erroAoExcluirViagem?.let { mensagem ->
+        AlertDialog(
+            onDismissRequest = viewModel::fecharAvisoDeExclusao,
+            title = { Text("Não foi possível excluir a viagem") },
+            text = { Text(mensagem) },
+            confirmButton = {
+                TextButton(onClick = viewModel::fecharAvisoDeExclusao) {
+                    Text("Entendi")
+                }
+            },
+        )
+    }
 
     screenState.completedTripId?.let { completedId ->
         LaunchedEffect(completedId) {
@@ -239,6 +269,7 @@ fun CreateTripScreen(
             onAction = viewModel::onAction,
             onSubmitClick = { viewModel.submit(onNotAllowed = onBackClick) },
             onBackClick = onBackClick,
+            onExcluirViagemClick = viewModel::solicitarExclusaoDaViagem,
             isOrganizer = screenState.isUserOrganizer,
             isCreator = screenState.isUserCreator,
             currentUserId = screenState.currentUserId,

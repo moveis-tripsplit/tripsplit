@@ -196,7 +196,7 @@ class CobrarDividaViewModelTest {
     @Test
     fun pessoaCobradaVeOAvisoNaPaginaInicialAoEntrar() {
         val cobrancas = FakeCobrancaRepository(listOf(cobrancaParaBruno()))
-        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(bruno), cobrancas))
+        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(bruno), FakeDespesasRepository(), cobrancas))
 
         val pendencia = viewModel.uiState.value.pendencias.single()
         assertEquals(
@@ -210,7 +210,7 @@ class CobrarDividaViewModelTest {
     @Test
     fun responsavelNaoVeAvisoDaPropriaCobranca() {
         val cobrancas = FakeCobrancaRepository(listOf(cobrancaParaBruno()))
-        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(ana), cobrancas))
+        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(ana), FakeDespesasRepository(), cobrancas))
 
         assertTrue(viewModel.uiState.value.pendencias.isEmpty())
     }
@@ -242,7 +242,7 @@ class CobrarDividaViewModelTest {
     @Test
     fun cobrancaPagaSomeDosAvisos() {
         val cobrancas = FakeCobrancaRepository(listOf(cobrancaParaBruno(StatusCobranca.PAGA)))
-        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(bruno), cobrancas))
+        val viewModel = track(HomeViewModel(FakeTripRepository(listOf(trip)), FakeUserRepository(bruno), FakeDespesasRepository(), cobrancas))
 
         assertTrue(viewModel.uiState.value.pendencias.isEmpty())
     }

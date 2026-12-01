@@ -1,8 +1,9 @@
 
 package com.imd.tripsplit.presentation.screens.home.trip.despesas
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,15 +11,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.Participant
 import com.imd.tripsplit.presentation.components.ErrorState
@@ -37,7 +46,7 @@ import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespe
 import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas.ModalCadastroDespesa
 import com.imd.tripsplit.presentation.screens.home.trip.despesas.componentsDespesas.ResumoFinanceiro
 import com.imd.tripsplit.presentation.state.UiState
-import com.imd.tripsplit.presentation.theme.BackgroundDark
+import com.imd.tripsplit.presentation.theme.RadiusMD
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
@@ -70,9 +79,9 @@ fun TelaDeDespesasContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BackgroundDark,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
                     Text(
                         text = "Despesas $nomeViagem",
@@ -81,16 +90,32 @@ fun TelaDeDespesasContent(
                     )
                 },
                 navigationIcon = {
-                    Text(
-                        text = "← voltar",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = SpacingMD)
-                                .clickable {
-                                    onVoltar()
-                                }
-                    )
+                    Card(
+                        onClick = onVoltar,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(RadiusMD),
+                        colors =
+                            CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "←",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier =
+                                    Modifier.clearAndSetSemantics {
+                                        contentDescription = "Voltar"
+                                    },
+                            )
+                        }
+                    }
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -109,10 +134,7 @@ fun TelaDeDespesasContent(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Text(
-                    text = "+ Cadastrar despesa",
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "+ Cadastrar despesa", color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
     ) { innerPadding ->

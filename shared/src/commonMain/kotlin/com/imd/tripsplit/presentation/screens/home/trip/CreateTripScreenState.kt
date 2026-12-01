@@ -27,6 +27,9 @@ data class CreateTripScreenState(
     val locallySavedTripId: String? = null,
     /** Preenchido quando a viagem foi salva e sincronizada; a tela navega e consome o evento. */
     val completedTripId: String? = null,
+    val viagemParaExcluir: String? = null,
+    val erroAoExcluirViagem: String? = null,
+    val viagemExcluida: Boolean = false,
     /** Cobranças ativas em que o usuário é a pessoa cobrada nesta viagem (CU06 - Cobrar dívida). */
     val minhasPendencias: List<Pendencia> = emptyList(),
 ) {
