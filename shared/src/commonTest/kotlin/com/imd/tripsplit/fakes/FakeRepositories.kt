@@ -46,6 +46,15 @@ class FakeTripRepository(
 
     override fun getTrip(id: String): Trip? = _trips.value.find { it.id == id }
 
+    override fun excluirViagem(tripId: String): Result<Unit> {
+        if (getTrip(tripId) == null) {
+            return Result.failure(IllegalStateException("Viagem não encontrada."))
+        }
+
+        _trips.update { viagens -> viagens.filterNot { it.id == tripId } }
+        return Result.success(Unit)
+    }
+
     override fun updateTrip(
         updated: Trip,
         requesterUserId: String?,
@@ -139,6 +148,16 @@ class FakeDespesasRepository(
     val despesas = MutableStateFlow(iniciais)
 
     override fun observarDespesas(tripId: String): Flow<List<Despesa>> = despesas.map { lista -> lista.filter { it.tripId == tripId } }
+
+    override suspend fun temDespesas(tripId: String): Boolean = despesas.value.any { it.tripId == tripId }
+
+    override fun observarTotaisPorViagem(): Flow<Map<String, Double>> =
+        despesas.map { lista ->
+            lista.groupBy { it.tripId }
+                .mapValues { (_, despesasDaViagem) ->
+                    despesasDaViagem.sumOf { it.valorTotal }
+                }
+        }
 
     override suspend fun buscarPorId(id: String): Despesa? = despesas.value.find { it.id == id }
 

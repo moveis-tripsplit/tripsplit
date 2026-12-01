@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -33,22 +34,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.imd.tripsplit.domain.model.Despesa
 import com.imd.tripsplit.domain.model.OrigemDespesa
 import com.imd.tripsplit.domain.model.Participant
-import com.imd.tripsplit.presentation.theme.BorderDark
-import com.imd.tripsplit.presentation.theme.ErrorDark
-import com.imd.tripsplit.presentation.theme.PrimaryDark
 import com.imd.tripsplit.presentation.theme.SpacingLG
 import com.imd.tripsplit.presentation.theme.SpacingMD
 import com.imd.tripsplit.presentation.theme.SpacingSM
 import com.imd.tripsplit.presentation.theme.SpacingXS
-import com.imd.tripsplit.presentation.theme.SurfaceDark
-import com.imd.tripsplit.presentation.theme.TextPrimaryDark
-import com.imd.tripsplit.presentation.theme.TextSecondaryDark
 import com.imd.tripsplit.presentation.theme.TripSplitTypography
 import kotlin.math.roundToLong
 import kotlin.random.Random
@@ -134,33 +128,18 @@ fun ModalCadastroDespesa(
     // Cores dos campos - Dark Theme
     // ==========================================
 
-    val coresCampos =
-        OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color(0xFFFFFFFF),
-            unfocusedTextColor = Color(0xFFFFFFFF),
-            focusedBorderColor = PrimaryDark,
-            unfocusedBorderColor = BorderDark,
-            focusedLabelColor = PrimaryDark,
-            unfocusedLabelColor = Color(0xFFCBD5E1),
-            cursorColor = Color(0xFFFFFFFF),
-            focusedContainerColor = SurfaceDark,
-            unfocusedContainerColor = SurfaceDark,
-            disabledTextColor = Color(0xFF94A3B8),
-            disabledBorderColor = BorderDark,
-            disabledLabelColor = Color(0xFF94A3B8),
-            focusedPlaceholderColor = Color(0xFF94A3B8),
-            unfocusedPlaceholderColor = Color(0xFF94A3B8)
-        )
+    val cores = MaterialTheme.colorScheme
+    val coresCampos = OutlinedTextFieldDefaults.colors()
 
     AlertDialog(
         onDismissRequest = onFechar,
-        containerColor = SurfaceDark,
-        titleContentColor = TextPrimaryDark,
-        textContentColor = TextPrimaryDark,
+        containerColor = cores.surface,
+        titleContentColor = cores.onSurface,
+        textContentColor = cores.onSurfaceVariant,
         title = {
             Text(
                 text = if (despesa == null) "Cadastrar despesa" else "Editar despesa",
-                color = Color(0xFFFFFFFF),
+                color = cores.onSurface,
                 fontWeight = FontWeight.Bold,
                 style = TripSplitTypography.titleLarge
             )
@@ -180,7 +159,7 @@ fun ModalCadastroDespesa(
                     label = {
                         Text(
                             "Descrição",
-                            color = Color(0xFFCBD5E1)
+                            color = cores.onSurfaceVariant
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -188,7 +167,7 @@ fun ModalCadastroDespesa(
                     colors = coresCampos,
                     textStyle =
                         TripSplitTypography.bodyMedium.copy(
-                            color = Color(0xFFFFFFFF)
+                            color = cores.onSurface
                         )
                 )
 
@@ -206,7 +185,7 @@ fun ModalCadastroDespesa(
                     label = {
                         Text(
                             "Valor total (R$)",
-                            color = Color(0xFFCBD5E1)
+                            color = cores.onSurfaceVariant
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -214,13 +193,13 @@ fun ModalCadastroDespesa(
                     colors = coresCampos,
                     textStyle =
                         TripSplitTypography.bodyMedium.copy(
-                            color = Color(0xFFFFFFFF)
+                            color = cores.onSurface
                         )
                 )
 
                 Text(
                     text = "Quem pagou?",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     style = TripSplitTypography.titleSmall
                 )
@@ -245,14 +224,14 @@ fun ModalCadastroDespesa(
 
                 Text(
                     text = "Quem vai dividir a despesa?",
-                    color = TextPrimaryDark,
+                    color = cores.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     style = TripSplitTypography.titleSmall
                 )
 
                 Text(
                     text = "Selecione uma ou mais pessoas.",
-                    color = TextSecondaryDark,
+                    color = cores.onSurfaceVariant,
                     style = TripSplitTypography.bodySmall
                 )
 
@@ -282,7 +261,7 @@ fun ModalCadastroDespesa(
 
                 Text(
                     text = "Como dividir?",
-                    color = TextPrimaryDark,
+                    color = cores.primary,
                     fontWeight = FontWeight.SemiBold,
                     style = TripSplitTypography.titleSmall
                 )
@@ -300,9 +279,9 @@ fun ModalCadastroDespesa(
                             text = "Divisão simples",
                             color =
                                 if (tipoDivisao == TipoDivisao.SIMPLES) {
-                                    PrimaryDark
+                                    cores.primary
                                 } else {
-                                    TextSecondaryDark
+                                    cores.onSurfaceVariant
                                 },
                             fontWeight =
                                 if (tipoDivisao == TipoDivisao.SIMPLES) {
@@ -322,9 +301,9 @@ fun ModalCadastroDespesa(
                             text = "Personalizada",
                             color =
                                 if (tipoDivisao == TipoDivisao.PERSONALIZADA) {
-                                    PrimaryDark
+                                    cores.primary
                                 } else {
-                                    TextSecondaryDark
+                                    cores.onSurfaceVariant
                                 },
                             fontWeight =
                                 if (tipoDivisao == TipoDivisao.PERSONALIZADA) {
@@ -341,7 +320,7 @@ fun ModalCadastroDespesa(
                         text =
                             "O valor será dividido igualmente entre as " +
                                 "${participantesSelecionados.size} pessoas selecionadas.",
-                        color = TextSecondaryDark,
+                        color = cores.onSurfaceVariant,
                         style = TripSplitTypography.bodySmall
                     )
                 } else {
@@ -370,7 +349,7 @@ fun ModalCadastroDespesa(
                                     label = {
                                         Text(
                                             participante.name,
-                                            color = Color(0xFFCBD5E1)
+                                            color = cores.onSurfaceVariant
                                         )
                                     },
                                     modifier = Modifier.fillMaxWidth(),
@@ -378,7 +357,7 @@ fun ModalCadastroDespesa(
                                     colors = coresCampos,
                                     textStyle =
                                         TripSplitTypography.bodyMedium.copy(
-                                            color = Color(0xFFFFFFFF)
+                                            color = cores.onSurface
                                         )
                                 )
                             }
@@ -386,7 +365,7 @@ fun ModalCadastroDespesa(
 
                     Text(
                         text = "Distribuído: ${formatarValor(totalPersonalizado)}",
-                        color = TextPrimaryDark,
+                        color = cores.primary,
                         fontWeight = FontWeight.Medium,
                         style = TripSplitTypography.bodyMedium
                     )
@@ -395,9 +374,9 @@ fun ModalCadastroDespesa(
                         text = "Restante: ${formatarValor(restantePersonalizado)}",
                         color =
                             if (restantePersonalizado > 0) {
-                                ErrorDark
+                                cores.error
                             } else {
-                                PrimaryDark
+                                cores.primary
                             },
                         fontWeight = FontWeight.Bold,
                         style = TripSplitTypography.bodyMedium
@@ -406,7 +385,7 @@ fun ModalCadastroDespesa(
                     if (restantePersonalizado > 0) {
                         Text(
                             text = "O valor restante ficará pendente, sem ser atribuído a ninguém.",
-                            color = TextSecondaryDark,
+                            color = cores.onSurfaceVariant,
                             style = TripSplitTypography.bodySmall
                         )
                     }
@@ -414,7 +393,7 @@ fun ModalCadastroDespesa(
                     if (restantePersonalizado < 0) {
                         Text(
                             text = "A soma dos valores não pode ultrapassar o total da despesa.",
-                            color = ErrorDark,
+                            color = cores.error,
                             style = TripSplitTypography.bodySmall
                         )
                     }
@@ -467,14 +446,16 @@ fun ModalCadastroDespesa(
                 enabled = podeSalvar,
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = PrimaryDark,
-                        contentColor = Color(0xFFFFFFFF),
-                        disabledContainerColor = BorderDark,
-                        disabledContentColor = TextSecondaryDark
+                        containerColor = cores.primary,
+                        contentColor = cores.onPrimary,
+                        disabledContainerColor = cores.surfaceVariant,
+                        disabledContentColor = cores.onSurfaceVariant,
                     )
             ) {
                 Text(
-                    text = if (despesa == null) "Salvar" else "Salvar alterações"
+                    text = if (despesa == null) "Salvar" else "Salvar alterações",
+                    color = if (podeSalvar) cores.onPrimary else cores.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         },
@@ -482,7 +463,7 @@ fun ModalCadastroDespesa(
             TextButton(onClick = onFechar) {
                 Text(
                     text = "Cancelar",
-                    color = TextSecondaryDark
+                    color = cores.onSurface
                 )
             }
         }
@@ -535,6 +516,7 @@ private fun ParticipanteBolinha(
     selecionado: Boolean,
     onClick: () -> Unit
 ) {
+    val cores = MaterialTheme.colorScheme
     val iniciais =
         participante.name
             .trim()
@@ -558,25 +540,25 @@ private fun ParticipanteBolinha(
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(
-                        if (selecionado) PrimaryDark else BorderDark
+                        if (selecionado) cores.primary else cores.surfaceVariant
                     )
                     .border(
                         width = 1.5.dp,
-                        color = if (selecionado) PrimaryDark else BorderDark,
+                        color = if (selecionado) cores.primary else cores.outlineVariant,
                         shape = CircleShape
                     ),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = if (selecionado) "✓" else iniciais,
-                color = Color(0xFFFFFFFF),
+                color = if (selecionado) cores.onPrimary else cores.onSurfaceVariant,
                 fontWeight = FontWeight.Bold
             )
         }
 
         Text(
             text = participante.name,
-            color = if (selecionado) PrimaryDark else TextSecondaryDark,
+            color = if (selecionado) cores.primary else cores.onSurface,
             fontWeight =
                 if (selecionado) {
                     FontWeight.Bold

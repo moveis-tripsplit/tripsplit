@@ -70,7 +70,7 @@ class FalhaDeRedeViewModelTest {
             FakeTripRepository(viagens).apply {
                 refreshResult = falha?.let { Result.failure(it) }
             }
-        return track(HomeViewModel(repository, FakeUserRepository(), FakeCobrancaRepository()))
+        return track(HomeViewModel(repository, FakeUserRepository(), FakeDespesasRepository(), FakeCobrancaRepository()))
     }
 
     // --- HOME: CARREGAR ---
@@ -124,7 +124,7 @@ class FalhaDeRedeViewModelTest {
             FakeTripRepository(listOf(viagemLocal)).apply {
                 refreshResult = Result.failure(FalhaDeRede.SemConexao())
             }
-        val viewModel = track(HomeViewModel(repository, FakeUserRepository(), FakeCobrancaRepository()))
+        val viewModel = track(HomeViewModel(repository, FakeUserRepository(), FakeDespesasRepository(), FakeCobrancaRepository()))
         assertNotNull(viewModel.uiState.value.avisoDeRede)
 
         repository.refreshResult = null
